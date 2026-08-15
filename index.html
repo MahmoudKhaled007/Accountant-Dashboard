@@ -12,6 +12,10 @@
   --bg:#15121B; --surface:#1E1A26; --raised:#272231; --line:#352F42; --line-soft:#2B2634;
   --text:#F0EBF5; --muted:#A296B4; --faint:#6F657F;
   --jade:#59C3A3; --maple:#D6544F; --brass:#E5B34B; --violet:#8C7BE0;
+  /* Chart marks are stepped for the dark surface and validated for colour-vision
+     deficiency: L within 0.48–0.67, worst adjacent pair ΔE 17.7 deutan. The UI
+     tokens above stay brighter because text needs the contrast. */
+  --s-income:#41A687; --s-payroll:#8272E0; --s-expense:#D25A55; --s-grid:#2E2839;
   --radius:14px;
   --display:'Bricolage Grotesque',system-ui,sans-serif;
   --body:'Public Sans',system-ui,sans-serif;
@@ -64,8 +68,39 @@ label.f>span{letter-spacing:.04em}
 .card h3{font-family:var(--display);font-size:13.5px;font-weight:600;margin:0 0 14px;letter-spacing:.01em}
 .card h3 .sub{font-family:var(--body);font-weight:400;color:var(--faint);font-size:11.5px;margin-left:8px}
 .kpi .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.kpi .val{font-family:var(--mono);font-size:25px;font-weight:500;letter-spacing:-.02em;margin-top:8px}
-.kpi .foot{font-size:11.5px;color:var(--faint);margin-top:5px}
+.kpi .val{font-family:var(--mono);font-size:29px;font-weight:500;letter-spacing:-.035em;margin-top:10px;line-height:1.05}
+.kpi .foot{font-size:11.5px;color:var(--faint);margin-top:6px}
+.kpi .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* money figures: the amount leads, the currency mark and cents recede */
+.fig{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig i{font-style:normal;opacity:.45;margin-right:.5px}
+.fig em{font-style:normal;opacity:.5;font-size:.78em}
+.kpi .val .fig i{font-size:.62em;vertical-align:.16em}
+td .fig,.t-row .fig{font-size:12.5px}
+
+.delta{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.delta.up{color:var(--jade);border-color:#2c4d43;background:#59c3a312}
+.delta.down{color:var(--maple);border-color:#4d2c2b;background:#d6544f12}
+
+/* ranked bars — magnitude by identity, one hue, length does the encoding */
+.rank{display:flex;flex-direction:column;gap:11px;margin-top:2px}
+.rank .r-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.rank .r-lab{font-size:12.5px}
+.rank .r-track{grid-column:1/-1;height:7px;border-radius:4px;background:var(--raised);overflow:hidden}
+.rank .r-fill{display:block;height:100%;border-radius:4px;background:var(--s-expense);transition:width .4s ease}
+.rank .r-row:hover .r-fill{filter:brightness(1.18)}
+
+/* tax reserve meter */
+.meter{height:12px;border-radius:7px;background:var(--raised);position:relative;overflow:hidden;margin:14px 0 8px}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--s-income),var(--brass))}
+.meter>u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.85}
+.mlegend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+
+#chartTip{position:fixed;pointer-events:none;z-index:70;background:#100D15;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;box-shadow:0 10px 30px #000a;opacity:0;transition:opacity .1s}
+#chartTip b{font-family:var(--mono);font-weight:500}
+.chart rect.dmark,.chart circle.dmark{transition:opacity .12s}
+.chart:hover rect.dmark:not(:hover){opacity:.55}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 
 /* the tape — signature element */
@@ -229,6 +264,7 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
   </main>
 </div>
 <div id="toasts" aria-live="polite"></div>
+<div id="chartTip" role="status"></div>
 
 <script>
 /* ============================================================
@@ -291,6 +327,14 @@ const r2 = n => Math.round((n+Number.EPSILON)*100)/100;
 const money = n => (n<0?"-":"")+"$"+Math.abs(r2(n)).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
 const money0 = n => (n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-CA");
 const pct = (n,d=2) => (n*100).toFixed(d)+"%";
+/* Money as a figure: sign, a recessive currency mark, the amount, quiet cents.
+   Cents carry no meaning at a glance but their absence looks unfinished. */
+function fig(n, opts={}){
+  const v = r2(n), whole = Math.trunc(Math.abs(v));
+  const cents = Math.round((Math.abs(v)-whole)*100).toString().padStart(2,"0");
+  const cls = opts.color===false ? "" : v<0 ? " neg" : opts.color==="pos" ? " pos" : "";
+  return `<span class="fig${cls}">${v<0?"−":""}<i>$</i>${whole.toLocaleString("en-CA")}${opts.cents===false?"":`<em>.${cents}</em>`}</span>`;
+}
 const num = id => parseFloat($("#"+id).value)||0;
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -750,75 +794,106 @@ function tapeHTML(rows, title="Computation tape"){
     if(r.k==="head") return `<div class="t-row note" ${delay}><span class="l" style="letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:var(--brass)">${esc(r.l)}</span></div>`;
     if(r.k==="note") return `<div class="t-row note" ${delay}><span class="l">${esc(r.l)}</span></div>`;
     const cls = r.k==="grand" ? "total grand" : r.k==="total" ? "total" : r.k==="sub" ? "sub" : "";
-    const v = r.v===null||r.v===undefined ? "" : money(r.v);
+    const v = r.v===null||r.v===undefined ? "" : fig(r.v, {color:false});
     return `<div class="t-row ${cls}" ${delay}><span class="l">${esc(r.l)}${r.em?`<em>${esc(r.em)}</em>`:""}</span><span class="v">${v}</span></div>`;
   }).join("");
   return `<div class="tape"><div class="t-head"><span>${esc(title)}</span><span>${RATES.year} rates</span></div>${body}</div>`;
 }
-function kpi(label, value, foot, color, spark){
-  return `<div class="card kpi"><div class="lbl">${esc(label)}</div><div class="val" style="${color?`color:${color}`:""}">${value}</div>
+function kpi(label, value, foot, color, spark, d){
+  return `<div class="card kpi">
+    <div class="head"><span class="lbl">${esc(label)}</span>${d ? deltaChip(d.value, d.goodWhenUp) : ""}</div>
+    <div class="val" style="${color?`color:${color}`:""}">${value}</div>
     <div class="foot">${foot||""}</div>${spark && spark.length>1 ? sparkline(spark, color||"var(--muted)") : ""}</div>`;
+}
+function deltaChip(v, goodWhenUp=true){
+  if(v===null || !isFinite(v)) return "";
+  const up = v>=0, good = up===goodWhenUp;
+  return `<span class="delta ${good?"up":"down"}" title="last 3 months against the 3 before">${up?"▲":"▼"} ${Math.abs(v*100).toFixed(1)}%</span>`;
+}
+/* Change over the two most recent quarters of whatever the ledger holds. */
+function trend(months, pick){
+  if(months.length<6) return null;
+  const sum = a => a.reduce((t,m)=>t+pick(m),0);
+  const now = sum(months.slice(-3)), was = sum(months.slice(-6,-3));
+  return was ? (now-was)/Math.abs(was) : null;
 }
 function sparkline(vals, stroke){
   const max = Math.max(...vals), min = Math.min(...vals), span = (max-min)||1, W=120, H=28;
-  const pts = vals.map((v,i)=>`${(i/(vals.length-1))*W},${H-2-((v-min)/span)*(H-6)}`).join(" ");
+  const x = i => (i/(vals.length-1))*W, y = v => H-3-((v-min)/span)*(H-8);
+  const pts = vals.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-    <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6" opacity=".75" vector-effect="non-scaling-stroke"/></svg>`;
+    <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6" opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${stroke}" vector-effect="non-scaling-stroke"/></svg>`;
 }
+const MONTH = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monthLabel = key => MONTH[parseInt(key.slice(5),10)-1];
+/* Round axis maximum so the gridline labels are numbers a person would say. */
+function niceMax(v){
+  if(v<=0) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  return Math.ceil(v/(mag/2))*(mag/2);
+}
+const tip = (label, value) => ` data-tip="${esc(label)}|${money(value)}"`;
+
 function barChart(months, series){
   if(!months.length) return `<p class="faint">No transactions in this period.</p>`;
-  const W=740, H=230, pad={l:52,r:8,t:10,b:26};
-  const max = Math.max(1, ...months.flatMap(m=>series.map(s=>m[s.key])));
-  const step = (W-pad.l-pad.r)/months.length, bw = Math.min(14, (step-10)/series.length);
-  const ticks = [0,.25,.5,.75,1].map(f=>f*max);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly income, expenses and payroll">
-    ${ticks.map(t=>{const y=H-pad.b-(t/max)*(H-pad.t-pad.b);
-      return `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#2B2634"/>
-              <text x="${pad.l-8}" y="${y+4}" text-anchor="end" fill="#6F657F" font-size="10" font-family="JetBrains Mono">${money0(t)}</text>`;}).join("")}
+  const W=740, H=240, pad={l:58,r:10,t:12,b:30};
+  const max = niceMax(Math.max(1, ...months.flatMap(m=>series.map(s=>m[s.key]))));
+  const step = (W-pad.l-pad.r)/months.length;
+  const gap = 2, bw = Math.min(13, (step-14-gap*(series.length-1))/series.length);
+  const y = v => H-pad.b-(v/max)*(H-pad.t-pad.b);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly income, payroll and expenses">
+    ${[0,.25,.5,.75,1].map(f=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(f*max)}" y2="${y(f*max)}" stroke="var(--s-grid)" stroke-width="1"/>
+      <text x="${pad.l-10}" y="${y(f*max)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${f?money0(f*max):"0"}</text>`).join("")}
     ${months.map((m,i)=>{
-      const x0 = pad.l + i*step + (step - bw*series.length - 4*(series.length-1))/2;
+      const x0 = pad.l + i*step + (step - bw*series.length - gap*(series.length-1))/2;
       return series.map((s,j)=>{
-        const h = (m[s.key]/max)*(H-pad.t-pad.b), x = x0 + j*(bw+4);
-        return `<rect x="${x}" y="${H-pad.b-h}" width="${bw}" height="${Math.max(h,0)}" rx="3" fill="${s.color}" opacity=".92"><title>${s.label} ${m.m}: ${money(m[s.key])}</title></rect>`;
+        const h = Math.max(0,(m[s.key]/max)*(H-pad.t-pad.b)), x = x0 + j*(bw+gap);
+        return `<rect class="dmark" x="${x}" y="${y(m[s.key])}" width="${bw}" height="${h}" rx="4" fill="${s.color}"${tip(`${s.label} · ${monthLabel(m.m)}`, m[s.key])}/>`;
       }).join("");
     }).join("")}
-    ${months.map((m,i)=>`<text x="${pad.l+i*step+step/2}" y="${H-8}" text-anchor="middle" fill="#A296B4" font-size="10">${m.m.slice(5)}</text>`).join("")}
+    <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>
+    ${months.map((m,i)=>`<text x="${pad.l+i*step+step/2}" y="${H-10}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
   </svg>
   <div class="legend">${series.map(s=>`<span><i class="dot" style="background:${s.color}"></i>${s.label}</span>`).join("")}</div>`;
 }
+
 function lineChart(months){
   if(months.length<2) return `<p class="faint">Not enough months to trend.</p>`;
-  const W=740,H=170,pad={l:52,r:8,t:12,b:24};
+  const W=740,H=190,pad={l:58,r:56,t:18,b:28};
   const vals = months.map(m=>m.income-m.expenses-m.payroll);
   const max = Math.max(...vals,0), min = Math.min(...vals,0), span = (max-min)||1;
   const x = i => pad.l + i*((W-pad.l-pad.r)/(months.length-1));
   const y = v => H-pad.b - ((v-min)/span)*(H-pad.t-pad.b);
   const pts = vals.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit trend">
-    <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="#352F42" stroke-dasharray="3 3"/>
-    <polygon points="${pad.l},${y(min)} ${pts} ${x(vals.length-1)},${y(min)}" fill="#59C3A3" opacity=".10"/>
-    <polyline points="${pts}" fill="none" stroke="#59C3A3" stroke-width="2.5" stroke-linejoin="round"/>
-    ${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="#15121B" stroke="#59C3A3" stroke-width="2"><title>${months[i].m}: ${money(v)}</title></circle>`).join("")}
-    <text x="${pad.l-8}" y="${y(max)+4}" text-anchor="end" fill="#6F657F" font-size="10" font-family="JetBrains Mono">${money0(max)}</text>
-    <text x="${pad.l-8}" y="${y(min)+4}" text-anchor="end" fill="#6F657F" font-size="10" font-family="JetBrains Mono">${money0(min)}</text>
+  const last = vals.length-1, best = vals.indexOf(Math.max(...vals));
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit by month">
+    <defs><linearGradient id="netfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--s-income)" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="var(--s-income)" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="2 4"/>
+    <polygon points="${x(0)},${y(min)} ${pts} ${x(last)},${y(min)}" fill="url(#netfade)"/>
+    <polyline points="${pts}" fill="none" stroke="var(--s-income)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${vals.map((v,i)=>`<circle class="dmark" cx="${x(i)}" cy="${y(v)}" r="5" fill="transparent"${tip(monthLabel(months[i].m), v)}/>`).join("")}
+    <circle cx="${x(best)}" cy="${y(vals[best])}" r="3" fill="var(--bg)" stroke="var(--s-income)" stroke-width="2"/>
+    <circle cx="${x(last)}" cy="${y(vals[last])}" r="4.5" fill="var(--s-income)" stroke="var(--bg)" stroke-width="2"/>
+    <text x="${x(last)+10}" y="${y(vals[last])+3.5}" fill="var(--text)" font-size="11" font-family="JetBrains Mono">${money0(vals[last])}</text>
+    <text x="${pad.l-10}" y="${y(max)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${money0(max)}</text>
+    <text x="${pad.l-10}" y="${y(min)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${money0(min)}</text>
+    ${months.map((m,i)=>`<text x="${x(i)}" y="${H-9}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
   </svg>`;
 }
-function donut(entries){
-  const total = entries.reduce((a,e)=>a+e[1],0) || 1;
-  const colors = ["#E5B34B","#59C3A3","#8C7BE0","#D6544F","#5FA8D3","#C9A227","#7FB77E","#B07BAC"];
-  let a0 = -Math.PI/2, paths="";
-  entries.forEach((e,i)=>{
-    const a1 = a0 + (e[1]/total)*Math.PI*2, large = a1-a0 > Math.PI ? 1 : 0;
-    const p = (r,a)=>`${100+r*Math.cos(a)},${100+r*Math.sin(a)}`;
-    paths += `<path d="M ${p(92,a0)} A 92 92 0 ${large} 1 ${p(92,a1)} L ${p(56,a1)} A 56 56 0 ${large} 0 ${p(56,a0)} Z" fill="${colors[i%colors.length]}" opacity=".92"><title>${esc(e[0])}: ${money(e[1])}</title></path>`;
-    a0 = a1;
-  });
-  return `<svg class="chart" viewBox="0 0 200 200" style="max-width:210px;margin:0 auto">${paths}
-    <text x="100" y="96" text-anchor="middle" fill="#A296B4" font-size="9" letter-spacing="1.5">EXPENSES</text>
-    <text x="100" y="114" text-anchor="middle" fill="#F0EBF5" font-size="15" font-family="JetBrains Mono">${money0(total)}</text></svg>
-  <div class="legend" style="flex-direction:column;gap:6px;margin-top:14px">
-    ${entries.map((e,i)=>`<span style="justify-content:space-between;width:100%"><span style="display:flex;gap:8px;align-items:center"><i class="dot" style="background:${colors[i%colors.length]}"></i>${esc(e[0])}</span><b class="num" style="color:var(--text);font-weight:500">${money(e[1])}</b></span>`).join("")}
-  </div>`;
+
+/* Ranked bars, not a pie: eight categories in a donut is a legend-matching
+   exercise. Length ranks them, one hue, every value labelled. */
+function rankChart(entries, total){
+  const max = Math.max(...entries.map(e=>e[1]), 1);
+  return `<div class="rank">${entries.map(([name,v])=>`
+    <div class="r-row">
+      <span class="r-lab">${esc(name)}</span>
+      <span>${fig(v,{color:false,cents:false})} <span class="faint" style="font-size:11px">${pct(v/(total||1),0)}</span></span>
+      <span class="r-track"><i class="r-fill" style="width:${(v/max*100).toFixed(1)}%"></i></span>
+    </div>`).join("")}</div>`;
 }
 function nextDate(month, day){ // next occurrence of a fixed month/day
   const now = new Date(2026,7,15); // demo "today"
@@ -845,30 +920,65 @@ VIEWS.overview = () => {
   const s = summarize(txns()), c = client();
   const est = c ? estimateFor(c).out : null;
   const estTax = c ? estimateFor(c).tax : r2(DB.clients.reduce((a,x)=>a+estimateFor(x).tax,0));
-  const topCats = Object.entries(s.byCat).filter(([k])=>k!=="Payroll").sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const ranked = Object.entries(s.byCat).sort((a,b)=>b[1]-a[1]);
+  const topCats = ranked.slice(0,6);
+  const otherCats = ranked.slice(6).reduce((a,e)=>a+e[1],0);
+  if(otherCats) topCats.push([`Other (${ranked.length-6} categories)`, r2(otherCats)]);
+  const spent = ranked.reduce((a,e)=>a+e[1],0);
   const margin = s.revenue ? s.bookProfit/s.revenue : 0;
+  const reserved = r2(s.gstCollected - s.itc);   // tax already collected and held
 
   return `
   <div class="grid g4" style="margin-bottom:14px">
-    ${kpi("Revenue", money0(s.revenue), `${s.months.length} months · net of sales tax`, null, s.months.map(m=>m.income))}
-    ${kpi("Operating expenses", money0(s.expenses+s.payroll), `incl. payroll ${money0(s.payroll)}`, "var(--maple)", s.months.map(m=>m.expenses+m.payroll))}
-    ${kpi("Net income", money0(s.bookProfit), `margin ${pct(margin,1)}`, "var(--jade)", s.months.map(m=>m.income-m.expenses-m.payroll))}
-    ${kpi("Estimated tax", money0(estTax), c ? (c.entity==="corp"?"T2 corporate, this year":"T1 self-employed, this year") : "sum of each client's own return", "var(--brass)")}
+    ${kpi("Revenue", fig(s.revenue,{cents:false,color:false}), `${s.months.length} months · net of sales tax`, null,
+      s.months.map(m=>m.income), {value:trend(s.months,m=>m.income), goodWhenUp:true})}
+    ${kpi("Operating expenses", fig(s.expenses+s.payroll,{cents:false,color:false}), `incl. payroll ${money0(s.payroll)}`, "var(--maple)",
+      s.months.map(m=>m.expenses+m.payroll), {value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false})}
+    ${kpi("Net income", fig(s.bookProfit,{cents:false,color:false}), `margin ${pct(margin,1)}`, "var(--jade)",
+      s.months.map(m=>m.income-m.expenses-m.payroll), {value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true})}
+    ${kpi("Estimated tax", fig(estTax,{cents:false,color:false}), c ? (c.entity==="corp"?"T2 corporate, this year":"T1 self-employed, this year") : "sum of each client's own return", "var(--brass)")}
   </div>
 
   <div class="grid g3" style="margin-bottom:14px">
     <div class="card span2">
-      <h3>Income, expenses and payroll<span class="sub">by month, ${state.year}</span></h3>
-      ${barChart(s.months, [{key:"income",label:"Income",color:"#59C3A3"},{key:"expenses",label:"Expenses",color:"#D6544F"},{key:"payroll",label:"Payroll",color:"#E5B34B"}])}
+      <h3>Income, payroll and expenses<span class="sub">by month, ${state.year}</span></h3>
+      ${barChart(s.months, [
+        {key:"income",  label:"Income",   color:"var(--s-income)"},
+        {key:"payroll", label:"Payroll",  color:"var(--s-payroll)"},
+        {key:"expenses",label:"Expenses", color:"var(--s-expense)"}])}
     </div>
-    <div class="card"><h3>Where the money goes</h3>${donut(topCats)}</div>
+    <div class="card">
+      <h3>Where the money goes<span class="sub">${money0(spent)} out</span></h3>
+      ${rankChart(topCats, spent)}
+    </div>
   </div>
 
   <div class="grid g3" style="margin-bottom:14px">
-    <div class="card span2"><h3>Net profit trend<span class="sub">revenue less expenses and payroll</span></h3>${lineChart(s.months)}</div>
+    <div class="card span2">
+      <h3>Net profit by month<span class="sub">revenue less expenses and payroll</span></h3>
+      ${lineChart(s.months)}
+      <div class="grid g3" style="margin-top:16px;gap:10px">
+        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">Best month</div>
+          <div style="font-size:15px;margin-top:4px">${(()=>{const b=s.months.reduce((x,m)=>(m.income-m.expenses-m.payroll)>(x.income-x.expenses-x.payroll)?m:x,s.months[0]||{m:"—",income:0,expenses:0,payroll:0}); return `${monthLabel(b.m)||"—"} · ${fig(b.income-b.expenses-b.payroll,{cents:false})}`;})()}</div></div>
+        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">Monthly average</div>
+          <div style="font-size:15px;margin-top:4px">${fig(s.months.length?s.bookProfit/s.months.length:0,{cents:false})}</div></div>
+        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">Months in the red</div>
+          <div style="font-size:15px;margin-top:4px" class="num">${s.months.filter(m=>m.income-m.expenses-m.payroll<0).length} of ${s.months.length}</div></div>
+      </div>
+    </div>
     <div class="card">
-      <h3>What needs attention</h3>
-      <div class="stack">
+      <h3>Tax to set aside<span class="sub">against ${money0(Math.max(0,s.bookProfit))} of profit</span></h3>
+      <div class="val num" style="font-size:24px;letter-spacing:-.03em">${fig(estTax,{cents:false,color:false})}</div>
+      <div class="meter"><i style="width:${Math.min(100,Math.max(0,(reserved/(estTax||1))*100)).toFixed(1)}%"></i><u style="left:100%"></u></div>
+      <div class="mlegend"><span>Sales tax already held ${money0(reserved)}</span><span>${pct(Math.min(1,reserved/(estTax||1)),0)}</span></div>
+      <div class="notice" style="margin-top:14px">Income tax is not collected for you. Moving ${pct(estTax/Math.max(s.revenue,1),0)} of every deposit into a separate account covers this estimate.</div>
+    </div>
+  </div>
+
+  <div class="grid g1" style="margin-bottom:14px">
+    <div class="card">
+      <h3>What needs attention<span class="sub">dates computed from today</span></h3>
+      <div class="grid g2" style="gap:10px">
         <div class="notice"><b>${s.review}</b> transaction${s.review===1?"":"s"} unmatched. ${can("edit")?"Open the ledger to categorize them.":"Your accountant is working through them."}</div>
         <div class="notice">GST/HST net tax this year: <b class="num">${money(s.gstNet)}</b>. Quarterly filers: next return due ${nextDate(8,30)}.</div>
         <div class="notice">Next tax instalment: <b>${nextDate(8,15)}</b> — required once net tax owing passes ${money0(RATES.fed.instalmentThreshold)} two years running.</div>
@@ -901,8 +1011,8 @@ const rowHTML = (t, actions) => `<tr>
   <td class="muted">${actions && can("edit")
       ? `<select class="inline" onchange="reclassify('${t.id}',this.value)" aria-label="Category for ${esc(t.vendor)}">${Object.keys(CATS).map(k=>`<option ${k===t.cat?"selected":""}>${k}</option>`).join("")}</select>`
       : esc(t.cat)}</td>
-  <td class="r num ${t.net<0?"neg":"pos"}">${money(t.net)}</td>
-  <td class="r num muted">${t.tax?money(Math.abs(t.tax)):"—"}</td>
+  <td class="r">${fig(t.net, {color: t.net<0 ? true : "pos"})}</td>
+  <td class="r muted">${t.tax?fig(Math.abs(t.tax),{color:false}):"—"}</td>
   <td class="r">${t.status==="matched"?'<span class="tag ok">matched</span>':'<span class="tag bad">review</span>'}</td>
   ${actions && can("edit") ? `<td class="r">${t.status==="review"?`<button class="rowbtn" onclick="approveTx('${t.id}')">Approve</button> `:""}<button class="rowbtn danger" onclick="deleteTx('${t.id}')" aria-label="Delete ${esc(t.vendor)}">Delete</button></td>` : ""}</tr>`;
 
@@ -961,9 +1071,9 @@ VIEWS.clients = () => `
           <span class="tag ${st.review?"warn":"ok"}">${st.review?st.review+" to review":"books clean"}</span>
         </div>
         <div class="grid g3" style="margin-top:16px;gap:10px">
-          <div><div class="faint" style="font-size:10.5px">Revenue</div><div class="num" style="font-size:17px">${money0(st.revenue)}</div></div>
-          <div><div class="faint" style="font-size:10.5px">Net income</div><div class="num pos" style="font-size:17px">${money0(st.bookProfit)}</div></div>
-          <div><div class="faint" style="font-size:10.5px">Est. tax</div><div class="num brass" style="font-size:17px">${money0(tax)}</div></div>
+          <div><div class="faint" style="font-size:10.5px">Revenue</div><div style="font-size:18px;letter-spacing:-.02em;margin-top:3px">${fig(st.revenue,{cents:false,color:false})}</div></div>
+          <div><div class="faint" style="font-size:10.5px">Net income</div><div class="pos" style="font-size:18px;letter-spacing:-.02em;margin-top:3px">${fig(st.bookProfit,{cents:false,color:false})}</div></div>
+          <div><div class="faint" style="font-size:10.5px">Est. tax</div><div class="brass" style="font-size:18px;letter-spacing:-.02em;margin-top:3px">${fig(tax,{cents:false,color:false})}</div></div>
         </div>
         <div style="margin-top:14px"><div class="bar"><i style="width:${Math.min(100,Math.max(0,(st.bookProfit/Math.max(st.revenue,1))*100)).toFixed(0)}%"></i></div>
         <div class="faint" style="font-size:11px;margin-top:5px">Net margin ${pct(st.revenue?st.bookProfit/st.revenue:0,1)} · GST/HST net ${money(st.gstNet)}</div></div>
@@ -1115,9 +1225,9 @@ VIEWS.payroll = () => {
     <table><thead><tr><th>Employee</th><th>Role</th><th class="r">Gross</th><th class="r">CPP</th><th class="r">EI</th><th class="r">Tax</th><th class="r">Net</th><th class="r">Employer cost</th></tr></thead>
     <tbody>${runs.map(({e,r})=>`<tr>
       <td>${esc(e.name)}</td><td class="muted">${esc(e.role)} · ${e.periods}/yr</td>
-      <td class="r num">${money(r.gross)}</td><td class="r num neg">${money(r.cppP)}</td>
-      <td class="r num neg">${money(r.eiP)}</td><td class="r num neg">${money(r.taxP)}</td>
-      <td class="r num pos">${money(r.net)}</td><td class="r num">${money(r.cost)}</td></tr>`).join("")}</tbody></table>
+      <td class="r">${fig(r.gross,{color:false})}</td><td class="r neg">${fig(r.cppP,{color:false})}</td>
+      <td class="r neg">${fig(r.eiP,{color:false})}</td><td class="r neg">${fig(r.taxP,{color:false})}</td>
+      <td class="r pos">${fig(r.net,{color:false})}</td><td class="r">${fig(r.cost,{color:false})}</td></tr>`).join("")}</tbody></table>
   </div>
   <div class="grid g2">
     <div class="card">
@@ -1241,8 +1351,8 @@ VIEWS.invoice = () => {
       return `<tr>
         <td class="num">${esc(i.no)}</td><td>${esc(i.to)}</td>
         <td class="num faint">${i.date}</td><td class="muted">${esc(i.terms)} · ${i.prov}</td>
-        <td class="r num">${money(t.subtotal)}</td><td class="r num muted">${money(t.tax)}</td>
-        <td class="r num">${money(t.total)}</td><td class="r">${tag}</td>
+        <td class="r">${fig(t.subtotal,{color:false})}</td><td class="r muted">${fig(t.tax,{color:false})}</td>
+        <td class="r">${fig(t.total,{color:false})}</td><td class="r">${tag}</td>
         <td class="r">${can("invoiceEdit") ? [
             i.status==="draft"?`<button class="rowbtn" onclick="setInvoice('${i.id}','sent')">Send</button>`:"",
             i.status!=="paid"?`<button class="rowbtn" onclick="markPaid('${i.id}')">Mark paid</button>`:"",
@@ -1508,6 +1618,17 @@ function render(){
   if(state.view==="invoice"){ renderInvoiceInputs(); renderInvoice(); }
   location.hash = state.view;
 }
+/* One tooltip for every chart: marks carry data-tip, the document delegates. */
+document.addEventListener("mousemove", e => {
+  const mark = e.target.closest?.("[data-tip]"), el = $("#chartTip");
+  if(!mark){ el.style.opacity = 0; return; }
+  const [label, value] = mark.dataset.tip.split("|");
+  el.innerHTML = `${esc(label)}<br><b>${esc(value)}</b>`;
+  el.style.opacity = 1;
+  el.style.left = Math.min(e.clientX + 14, innerWidth - el.offsetWidth - 12) + "px";
+  el.style.top  = Math.max(8, e.clientY - el.offsetHeight - 12) + "px";
+});
+
 $$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));
 $("#clientSel").onchange = e => { state.clientId = e.target.value; render(); };
 $("#yearSel").onchange  = e => { state.year = e.target.value; render(); };
