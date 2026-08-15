@@ -12,19 +12,34 @@ Then open http://localhost:8777/index.html — or just double-click the file.
 
 Demo data seeds into `localStorage` on first load and is editable in the UI. Clear site data to reset.
 
+## Two roles
+
+Sign-in offers two accounts. Permissions are enforced in the data layer, so a restricted screen reached by URL still returns nothing.
+
+| | Accountant (Priya Raman, CPA) | Client (Devon Vale) |
+| --- | --- | --- |
+| Clients visible | all | own business only |
+| Screens | 10 | 6 — no payroll, roster, CCA or engine checks |
+| Post, reclassify, approve, delete | yes | no |
+| Issue invoices and record payments | yes | no |
+| Export CSV | yes | yes |
+
+Every write is stamped into the activity log with who did it.
+
 ## What it does
 
 | Screen | Purpose |
 | --- | --- |
-| Overview | KPIs, monthly income/expense/payroll chart, net profit trend, expense mix, deadlines |
+| Overview | KPIs with sparklines, monthly income/expense/payroll chart, net profit trend, expense mix, deadlines |
 | Clients | Roster with per-client net income and its own tax estimate |
-| Ledger | Transactions with sales tax, categories, review flags, and posting form |
+| Ledger | Search and filters, inline reclassify, approve, delete, CSV export, posting form |
 | GST/HST return | Form GST34 lines 101/103/106/115 plus a quick method election comparison |
 | Payroll | Register, paycheque detail, employer cost, CRA remittance, salary calculator |
 | Tax estimate | T1 for sole proprietors, T2 for corporations, with the ledger-to-taxable-income reconciliation |
 | CCA schedule | Schedule 8 declining balance with the half-year rule |
-| Invoice | Line items with place-of-supply sales tax, printable |
-| Engine checks | 21 assertions against the tax engine, run on every page load |
+| Invoices | Draft, send, mark paid — payment posts the sale and tax to the ledger; place-of-supply tax, printable |
+| Activity log | Audit trail plus the live permission matrix for both roles |
+| Engine checks | 28 assertions covering the tax engine and the permission gates |
 
 Every calculation renders as a computation tape showing each line and the formula behind it.
 
