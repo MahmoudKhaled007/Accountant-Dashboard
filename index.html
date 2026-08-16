@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#15121B; --surface:#1E1A26; --raised:#272231; --line:#352F42; --line-soft:#2B2634;
-  --text:#F0EBF5; --muted:#A296B4; --faint:#6F657F;
+  --bg:#101010; --surface:#181817; --raised:#222221; --line:#2E2E2C; --line-soft:#262625;
+  --text:#F2F1ED; --muted:#A5A29A; --faint:#6E6B64;
   --jade:#59C3A3; --maple:#D6544F; --brass:#E5B34B; --violet:#8C7BE0;
   /* Chart marks are stepped for the dark surface and validated for colour-vision
      deficiency: L within 0.48–0.67, worst adjacent pair ΔE 17.7 deutan. The UI
      tokens above stay brighter because text needs the contrast. */
-  --s-income:#41A687; --s-payroll:#8272E0; --s-expense:#D25A55; --s-grid:#2E2839;
-  --radius:14px;
+  --s-income:#41A687; --s-payroll:#8272E0; --s-expense:#D25A55; --s-grid:#2A2A28;
+  --radius:14px; --sunk:#0B0B0A;
   --display:'Bricolage Grotesque',system-ui,sans-serif;
   --body:'Public Sans',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,monospace;
@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:236px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--surface) 0 236px,var(--bg) 236px)}
 .rail{background:var(--surface);border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
-.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(150deg,var(--brass),var(--maple));display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#1a1420}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(150deg,var(--brass),var(--maple));display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#12120F}
 .brand h1{font-family:var(--display);font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em}
 .brand small{display:block;color:var(--faint);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
 .navgroup{margin-bottom:18px}
@@ -55,7 +55,7 @@ select,input,textarea{background:var(--raised);border:1px solid var(--line);bord
 input[type=number],input[type=date]{font-family:var(--mono)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--muted)}
 label.f>span{letter-spacing:.04em}
-.btn{background:var(--brass);color:#1a1420;border:0;border-radius:9px;padding:9px 15px;font-weight:600;cursor:pointer;transition:filter .15s}
+.btn{background:var(--brass);color:#12120F;border:0;border-radius:9px;padding:9px 15px;font-weight:600;cursor:pointer;transition:filter .15s}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
 .btn.ghost:hover{background:var(--raised)}
@@ -97,14 +97,48 @@ td .fig,.t-row .fig{font-size:12.5px}
 .meter>u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.85}
 .mlegend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
 
-#chartTip{position:fixed;pointer-events:none;z-index:70;background:#100D15;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;box-shadow:0 10px 30px #000a;opacity:0;transition:opacity .1s}
+/* clickable marks and the focus chip they set */
+.chart [data-pick]{cursor:pointer}
+.chart rect.dmark{transform-box:fill-box;transform-origin:bottom}
+.rank .r-row[data-pick]{cursor:pointer;border-radius:8px;padding:4px 6px;margin:-4px -6px;transition:background .15s}
+.rank .r-row[data-pick]:hover{background:var(--raised)}
+.rank .r-row.on{background:var(--raised);box-shadow:inset 2px 0 0 var(--brass)}
+.focusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.focusbar b{font-family:var(--display);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--brass);color:var(--brass);background:#e5b34b12}
+.chip button{background:none;border:0;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0}
+.focusnums{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+.focusnums span{font-size:11px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;display:block}
+
+/* motion: one entrance system, one draw-in for charts */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#view .card{animation:rise .34s cubic-bezier(.2,.7,.3,1) both}
+#view .grid>.card:nth-child(2){animation-delay:.04s}
+#view .grid>.card:nth-child(3){animation-delay:.08s}
+#view .grid>.card:nth-child(4){animation-delay:.12s}
+.chart rect.dmark{animation:grow .5s cubic-bezier(.2,.8,.3,1) both}
+.chart polyline.trace{stroke-dasharray:var(--len);animation:draw .9s ease-out .1s both}
+.chart .lyr{animation:fade .5s ease .5s both}
+.rank .r-fill{animation:grow-x .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rank .r-fill{transform-origin:left}
+.nav,.btn,.rowbtn,.who,.card{transition:background .15s,color .15s,border-color .15s,transform .15s}
+@media (prefers-reduced-motion:reduce){
+  #view .card,.chart rect.dmark,.chart polyline.trace,.chart .lyr,.rank .r-fill{animation:none}
+  .chart polyline.trace{stroke-dasharray:none}
+}
+
+#chartTip{position:fixed;pointer-events:none;z-index:70;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;box-shadow:0 10px 30px #000a;opacity:0;transition:opacity .1s}
 #chartTip b{font-family:var(--mono);font-weight:500}
 .chart rect.dmark,.chart circle.dmark{transition:opacity .12s}
 .chart:hover rect.dmark:not(:hover){opacity:.55}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 
 /* the tape — signature element */
-.tape{background:#100D15;border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;
+.tape{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;
   background-image:radial-gradient(circle at 0 6px,var(--bg) 3px,transparent 3.5px),radial-gradient(circle at 100% 6px,var(--bg) 3px,transparent 3.5px);
   background-size:12px 12px;background-repeat:repeat-y;background-position:left top,right top}
 .tape .t-head{display:flex;justify-content:space-between;color:var(--faint);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
@@ -158,7 +192,7 @@ footer{color:var(--faint);font-size:11.5px;margin-top:34px;border-top:1px solid 
 .who b{display:block;font-family:var(--display);font-size:15px}
 .who small{color:var(--muted);display:block;margin-top:2px}
 .who .arrow{margin-left:auto;color:var(--faint)}
-.avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;color:#1a1420;flex:0 0 auto}
+.avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;color:#12120F;flex:0 0 auto}
 .avatar.sm{width:28px;height:28px;font-size:11px;border-radius:9px}
 .avatar.acct{background:linear-gradient(150deg,var(--brass),#c98a2f)}
 .avatar.clnt{background:linear-gradient(150deg,var(--jade),#3d9c80)}
@@ -166,6 +200,10 @@ footer{color:var(--faint);font-size:11.5px;margin-top:34px;border-top:1px solid 
 .userchip .meta{line-height:1.25}
 .userchip .meta b{font-size:12.5px;display:block}
 .userchip .meta small{font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.langtog{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.langtog button{background:none;border:0;padding:8px 11px;color:var(--muted);cursor:pointer;font-size:11.5px;font-weight:600;letter-spacing:.06em;transition:background .15s,color .15s}
+.langtog button:hover{color:var(--text)}
+.langtog button[aria-pressed="true"]{background:var(--raised);color:var(--brass)}
 .linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:11.5px;text-decoration:underline;text-underline-offset:3px;padding:4px}
 .linkbtn:hover{color:var(--text)}
 .locked{text-align:center;padding:60px 20px}
@@ -181,7 +219,7 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
 .toast{background:var(--raised);border:1px solid var(--line);border-left:2px solid var(--jade);border-radius:10px;padding:10px 14px;font-size:12.5px;box-shadow:0 8px 24px #0008;animation:toastin .2s ease both}
 .toast.warn{border-left-color:var(--maple)}
 @keyframes toastin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card:hover{border-color:#3d3650}
+.card:hover{border-color:#3B3B38}
 .spark{margin-top:10px;display:block;width:100%;height:28px}
 @media (prefers-reduced-motion:reduce){.toast,.who{animation:none;transition:none}}
 @media (max-width:820px){ .auth{grid-template-columns:1fr} .auth .pitch{border-right:0;border-bottom:1px solid var(--line);padding:34px 26px} .auth .pick{padding:26px} }
@@ -202,18 +240,21 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
   <div class="pitch">
     <div class="brand"><div class="mark">B</div><div><h1>Boreal</h1><small>Accounting works</small></div></div>
     <div>
-      <div class="eyebrow">Canadian small business</div>
-      <h2>The books, the filings, and the reason behind every number.</h2>
-      <p>Boreal keeps the ledger, computes GST/HST, payroll source deductions, T1 and T2 estimates and capital cost allowance on current CRA rates.</p>
-      <p>Every figure opens into a computation tape, so a client can see the arithmetic instead of trusting it.</p>
+      <div class="eyebrow" id="authEyebrow">Canadian small business</div>
+      <h2 id="authHead">The books, the filings, and the reason behind every number.</h2>
+      <p id="authP1"></p>
+      <p id="authP2"></p>
     </div>
-    <div class="faint" style="font-size:11.5px">Demo build · 2025 tax year rates · no real client data</div>
+    <div class="faint" style="font-size:11.5px" id="authFoot"></div>
   </div>
   <div class="pick">
-    <h3>Choose how to sign in</h3>
-    <p class="muted" style="margin:0 0 8px">Two roles, two different views of the same books.</p>
+    <span class="langtog" id="authLang" style="align-self:flex-start;margin-bottom:6px" role="group" aria-label="Language">
+      <button data-lang="en" onclick="setLang('en')">EN</button><button data-lang="fr" onclick="setLang('fr')">FR</button>
+    </span>
+    <h3 id="authPick">Choose how to sign in</h3>
+    <p class="muted" style="margin:0 0 8px" id="authSub"></p>
     <div id="whoList"></div>
-    <div class="notice" style="margin-top:8px">The demo skips passwords. Permissions are enforced on every screen and every action, not just on the menu.</div>
+    <div class="notice" style="margin-top:8px" id="authNote"></div>
   </div>
 </div>
 
@@ -247,9 +288,13 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
         <h2 id="title">Overview</h2>
       </div>
       <div class="controls">
-        <label class="f" id="clientField"><span>Client</span><select id="clientSel"></select></label>
-        <label class="f"><span>Tax year</span><select id="yearSel"><option>2025</option><option>2026 (to date)</option></select></label>
-        <label class="f"><span>Signed in</span>
+        <label class="f" id="clientField"><span id="lblClient">Client</span><select id="clientSel"></select></label>
+        <label class="f"><span id="lblYear">Tax year</span><select id="yearSel"><option>2025</option><option>2026 (to date)</option></select></label>
+        <label class="f"><span id="lblLang">Language</span>
+          <span class="langtog" role="group" aria-label="Language">
+            <button data-lang="en" onclick="setLang('en')">EN</button><button data-lang="fr" onclick="setLang('fr')">FR</button>
+          </span></label>
+        <label class="f"><span id="lblUser">Signed in</span>
           <span class="userchip"><span class="avatar sm" id="userAvatar"></span>
             <span class="meta"><b id="userName"></b><small id="userRole"></small></span>
             <button class="linkbtn" onclick="signOut()">Sign out</button></span>
@@ -321,11 +366,109 @@ const RATES = {
 /* ============================================================
    2. HELPERS
    ============================================================ */
+/* ---- Bilingual: English and French, as a Canadian practice has to be -------
+   Keys are the English strings, so an untranslated string still renders. */
+let LANG = localStorage.getItem("boreal.lang") || "en";
+const FR = {
+  // chrome
+  "Accounting works":"Comptabilité","Practice":"Cabinet","Filings":"Déclarations","Billing":"Facturation",
+  "Overview":"Sommaire","Clients":"Clients","Ledger":"Grand livre","GST/HST return":"Déclaration TPS/TVH",
+  "Payroll":"Paie","Tax estimate":"Estimation d'impôt","CCA schedule":"Tableau de DPA","Invoices":"Factures",
+  "Activity log":"Journal d'activité","Engine checks":"Vérifications du moteur","Not available":"Non accessible",
+  "Practice overview":"Sommaire du cabinet","Client roster":"Liste des clients","Bookkeeping":"Tenue de livres",
+  "Sales tax":"Taxe de vente","Source deductions":"Retenues à la source","Estimates":"Estimations",
+  "Capital assets":"Biens amortissables","Audit":"Piste de vérification","Verification":"Vérification","Restricted":"Accès restreint",
+  "Client":"Client","Tax year":"Année d'imposition","Signed in":"Connecté","Sign out":"Déconnexion","All clients":"Tous les clients",
+  "Accountant":"Comptable",
+  // sign-in
+  "Canadian small business":"Petite entreprise canadienne",
+  "The books, the filings, and the reason behind every number.":"Les livres, les déclarations, et le raisonnement derrière chaque chiffre.",
+  "Choose how to sign in":"Choisissez votre accès","Two roles, two different views of the same books.":"Deux rôles, deux vues des mêmes livres.",
+  // tiles and charts
+  "Revenue":"Produits","Operating expenses":"Charges d'exploitation","Net income":"Bénéfice net","Estimated tax":"Impôt estimé",
+  "Expenses":"Charges","Net":"Net","Income":"Revenus","Transactions":"Opérations","rows":"lignes",
+  "months · net of sales tax":"mois · hors taxe de vente","incl. payroll":"dont la paie","margin":"marge",
+  "T2 corporate, this year":"T2 société, cette année","T1 self-employed, this year":"T1 travailleur autonome, cette année",
+  "sum of each client's own return":"somme des déclarations de chaque client","focused slice":"tranche sélectionnée",
+  "Income, payroll and expenses":"Revenus, paie et charges","by month":"par mois",
+  "click a month to focus the page":"cliquez un mois pour filtrer la page","click a category":"cliquez une catégorie",
+  "Where the money goes":"Où va l'argent","out":"de sorties","Net profit by month":"Bénéfice net par mois",
+  "revenue less expenses and payroll":"produits moins charges et paie","Best month":"Meilleur mois",
+  "Monthly average":"Moyenne mensuelle","Months in the red":"Mois déficitaires","of":"sur",
+  "Tax to set aside":"Impôt à mettre de côté","against":"sur","of profit":"de bénéfice",
+  "Sales tax already held":"Taxe de vente déjà perçue",
+  "Focused on":"Filtré sur","Show the full period":"Afficher toute la période",
+  "Transactions in focus":"Opérations filtrées","Recent activity":"Activité récente",
+  "What needs attention":"À surveiller","dates computed from today":"dates calculées à partir d'aujourd'hui",
+  "Tax position":"Position fiscale","each client on its own return":"chaque client sur sa propre déclaration",
+  // tables
+  "Date":"Date","Party":"Tiers","Category":"Catégorie","Tax":"Taxe","Status":"État","Actions":"Actions",
+  "matched":"apparié","review":"à vérifier","read-only":"lecture seule","view only":"consultation",
+  "Search":"Recherche","All categories":"Toutes les catégories","Any status":"Tout état","Matched":"Apparié",
+  "Needs review":"À vérifier","Export CSV":"Exporter CSV","Clear filters":"Effacer les filtres",
+  "Approve":"Approuver","Delete":"Supprimer","Send":"Envoyer","Mark paid":"Marquer payée",
+  "Record a transaction":"Saisir une opération","Post to ledger":"Comptabiliser","Add line":"Ajouter une ligne",
+  "Save as draft":"Enregistrer le brouillon","Print":"Imprimer","Add client":"Ajouter un client",
+  // categories
+  "Sales":"Ventes","Materials":"Matériaux","Subcontractors":"Sous-traitants","Software":"Logiciels",
+  "Rent & office":"Loyer et bureau","Travel":"Déplacements","Meals & entertainment":"Repas et représentation",
+  "Vehicle":"Véhicule","Professional fees":"Honoraires professionnels","Advertising":"Publicité",
+  "Bank & interest":"Frais bancaires et intérêts","Equipment (capital)":"Équipement (immobilisation)",
+  // tax vocabulary
+  "Total income":"Revenu total","Deductions":"Déductions","Taxable income":"Revenu imposable",
+  "Employment income":"Revenus d'emploi","Net business income":"Revenu net d'entreprise","Other income":"Autres revenus",
+  "RRSP contribution":"Cotisation REER","Other deductions":"Autres déductions",
+  "CPP deductible portion":"Partie déductible du RPC","Basic personal amount":"Montant personnel de base",
+  "Canada employment amount":"Montant canadien pour emploi","CPP base contributions":"Cotisations de base au RPC",
+  "EI premiums":"Cotisations à l'AE","Net federal tax":"Impôt fédéral net","Contributions":"Cotisations",
+  "Total tax and contributions":"Impôt et cotisations à payer","Federal tax on taxable income":"Impôt fédéral sur le revenu imposable",
+  "Ontario surtax":"Surtaxe de l'Ontario","Ontario health premium":"Contribution-santé de l'Ontario",
+  "Quebec abatement":"Abattement du Québec","Active business income":"Revenu d'entreprise exploitée activement",
+  "Small business deduction limit":"Plafond de la déduction accordée aux petites entreprises",
+  "Total corporate tax":"Impôt des sociétés à payer","Federal":"Fédéral",
+  "Gross pay":"Salaire brut","CPP contribution":"Cotisation au RPC","EI premium":"Cotisation à l'AE",
+  "Income tax withheld":"Impôt retenu","Net pay":"Salaire net","Employer cost":"Coût de l'employeur",
+  "Employer CPP":"RPC de l'employeur","Employer EI":"AE de l'employeur","Total cost per period":"Coût total par période",
+  "Remittance to CRA":"Versement à l'ARC","Income tax":"Impôt sur le revenu","Per pay period":"Par période de paie",
+  "Total capital cost allowance":"Déduction pour amortissement totale","Subtotal":"Sous-total","Total due":"Total à payer",
+  "Computation tape":"Ruban de calcul","Gross income":"Revenu brut",
+  // provinces
+  "Ontario":"Ontario","British Columbia":"Colombie-Britannique","Alberta":"Alberta","Quebec":"Québec","Nova Scotia":"Nouvelle-Écosse",
+  // tape titles
+  "Computation tape":"Ruban de calcul","T1 — personal":"T1 — particulier","T1 estimate":"Estimation T1","T2 estimate":"Estimation T2",
+  "T2 — active business income":"T2 — revenu d'entreprise exploitée activement","Form GST34":"Formulaire GST34",
+  "Election comparison":"Comparaison des méthodes","T4127 annualized method":"Méthode annualisée T4127","Paycheque":"Paie",
+  "CCA claim":"Demande de DPA","Practice roll-up":"Cumul du cabinet","T2125 reconciliation":"Rapprochement T2125",
+  "Client":"Client","Language":"Langue","Other":"Autres","categories":"catégories","Latest invoice":"Dernière facture","Remittance to CRA":"Versement à l'ARC","T2 corporate":"T2 société","T1 self-employed":"T1 travailleur autonome","net income":"revenu net",
+  "Combined estimated tax":"Impôt estimé combiné","Pick a client above to open its full computation.":"Choisissez un client ci-dessus pour ouvrir le calcul complet.",
+  "Payroll register":"Registre de paie","current pay period":"période de paie courante","Employee":"Employé","Role":"Poste",
+  "Gross":"Brut","Paycheque detail":"Détail de la paie","Try a salary":"Simuler un salaire",
+  "what it costs and what lands in the bank":"ce que ça coûte et ce qui entre au compte",
+  "Annual salary":"Salaire annuel","Pay periods":"Périodes de paie","Province":"Province",
+  "Invoice":"Facture","Number":"Numéro","Customer":"Client","Issued":"Émise","Terms":"Conditions","Total":"Total",
+  "Outstanding":"En souffrance","Collected":"Encaissé","Sales tax billed":"Taxe facturée","draft":"brouillon","sent":"envoyée","paid":"payée",
+  "Build an invoice":"Créer une facture","Preview":"Aperçu","Bill to":"Facturé à","Customer province":"Province du client",
+  "Invoice number":"Numéro de facture","From client":"Du client",
+  "Activity log":"Journal d'activité","who changed what, and when":"qui a changé quoi, et quand",
+  "When":"Quand","Who":"Qui","Action":"Action","Your permissions":"Vos permissions","Capability":"Fonction",
+  "Ledger":"Grand livre","Sales tax collected":"Taxe de vente perçue","Input tax credits":"Crédits de taxe sur les intrants",
+  "Non-deductible add-back":"Redressement non déductible","Inputs":"Données","Computation":"Calcul"
+};
+const tr = s => (LANG==="fr" && FR[s]) ? FR[s] : s;
+const locale = () => LANG==="fr" ? "fr-CA" : "en-CA";
+function setLang(l){
+  LANG = l; localStorage.setItem("boreal.lang", l);
+  document.documentElement.lang = l;
+  if(session){ buildClientSelect(); paintChrome(); render(); } else renderAuth();
+}
+
 const $  = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const r2 = n => Math.round((n+Number.EPSILON)*100)/100;
-const money = n => (n<0?"-":"")+"$"+Math.abs(r2(n)).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
-const money0 = n => (n<0?"-":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-CA");
+/* fr-CA writes 1 234,56 $ — symbol trailing, comma decimal, thin space groups. */
+const amount = (n,d) => Math.abs(n).toLocaleString(locale(), {minimumFractionDigits:d, maximumFractionDigits:d});
+const money  = n => (n<0?"-":"") + (LANG==="fr" ? amount(r2(n),2)+" $" : "$"+amount(r2(n),2));
+const money0 = n => (n<0?"-":"") + (LANG==="fr" ? amount(Math.round(n),0)+" $" : "$"+amount(Math.round(n),0));
 const pct = (n,d=2) => (n*100).toFixed(d)+"%";
 /* Money as a figure: sign, a recessive currency mark, the amount, quiet cents.
    Cents carry no meaning at a glance but their absence looks unfinished. */
@@ -333,7 +476,10 @@ function fig(n, opts={}){
   const v = r2(n), whole = Math.trunc(Math.abs(v));
   const cents = Math.round((Math.abs(v)-whole)*100).toString().padStart(2,"0");
   const cls = opts.color===false ? "" : v<0 ? " neg" : opts.color==="pos" ? " pos" : "";
-  return `<span class="fig${cls}">${v<0?"−":""}<i>$</i>${whole.toLocaleString("en-CA")}${opts.cents===false?"":`<em>.${cents}</em>`}</span>`;
+  const digits = whole.toLocaleString(locale());
+  const dec = opts.cents===false ? "" : `<em>${LANG==="fr"?",":"."}${cents}</em>`;
+  const body = LANG==="fr" ? `${digits}${dec}<i> $</i>` : `<i>$</i>${digits}${dec}`;
+  return `<span class="fig${cls}">${v<0?"−":""}${body}</span>`;
 }
 const num = id => parseFloat($("#"+id).value)||0;
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -725,7 +871,19 @@ const save = () => localStorage.setItem("boreal.v2", JSON.stringify(DB));
 /* ============================================================
    5. DERIVED FIGURES
    ============================================================ */
-const state = { view:"overview", clientId:"all", year:"2025", q:"", fCat:"all", fStatus:"all" };
+const state = { view:"overview", clientId:"all", year:"2025", q:"", fCat:"all", fStatus:"all",
+                focusMonth:null, focusCat:null };
+
+/* Clicking any mark focuses the whole page on that slice — charts, tiles,
+   tables and the tax tape all recompute from the same filter. */
+function pick(token){
+  const [kind, val] = token.split(/:(.+)/);
+  if(kind==="month") state.focusMonth = state.focusMonth===val ? null : val;
+  if(kind==="cat")   state.focusCat   = state.focusCat===val   ? null : val;
+  render();
+}
+function clearFocus(){ state.focusMonth = state.focusCat = null; render(); }
+const focused = () => state.focusMonth || state.focusCat;
 
 function toast(msg, warn){
   const el = document.createElement("div");
@@ -748,6 +906,12 @@ const inScope = clientId => visibleClients().some(c=>c.id===clientId);
 function txns(){
   const y = state.year.slice(0,4);
   return DB.tx.filter(t => inScope(t.clientId) && (state.clientId==="all" || t.clientId===state.clientId) && yearOf(t)===y);
+}
+/* Charts always draw the full period; tiles and tapes read the focused slice. */
+function focusTx(){
+  return txns().filter(t =>
+    (!state.focusMonth || t.date.slice(0,7)===state.focusMonth) &&
+    (!state.focusCat   || t.cat===state.focusCat));
 }
 function filtered(list){
   const q = state.q.trim().toLowerCase();
@@ -791,13 +955,14 @@ const provOf = () => (client()?.prov) || "ON";
 function tapeHTML(rows, title="Computation tape"){
   const body = rows.map((r,i)=>{
     const delay = `style="animation-delay:${Math.min(i*18,400)}ms"`;
-    if(r.k==="head") return `<div class="t-row note" ${delay}><span class="l" style="letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:var(--brass)">${esc(r.l)}</span></div>`;
-    if(r.k==="note") return `<div class="t-row note" ${delay}><span class="l">${esc(r.l)}</span></div>`;
+    if(r.k==="head") return `<div class="t-row note" ${delay}><span class="l" style="letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:var(--brass)">${esc(tr(r.l))}</span></div>`;
+    if(r.k==="note") return `<div class="t-row note" ${delay}><span class="l">${esc(tr(r.l))}</span></div>`;
+    r = {...r, l: tr(r.l)};
     const cls = r.k==="grand" ? "total grand" : r.k==="total" ? "total" : r.k==="sub" ? "sub" : "";
     const v = r.v===null||r.v===undefined ? "" : fig(r.v, {color:false});
-    return `<div class="t-row ${cls}" ${delay}><span class="l">${esc(r.l)}${r.em?`<em>${esc(r.em)}</em>`:""}</span><span class="v">${v}</span></div>`;
+    return `<div class="t-row ${cls}" ${delay}><span class="l">${esc(r.l)}${r.em?`<em>${esc(tr(r.em))}</em>`:""}</span><span class="v">${v}</span></div>`;
   }).join("");
-  return `<div class="tape"><div class="t-head"><span>${esc(title)}</span><span>${RATES.year} rates</span></div>${body}</div>`;
+  return `<div class="tape"><div class="t-head"><span>${esc(tr(title))}</span><span>${LANG==="fr"?`taux ${RATES.year}`:`${RATES.year} rates`}</span></div>${body}</div>`;
 }
 function kpi(label, value, foot, color, spark, d){
   return `<div class="card kpi">
@@ -825,8 +990,9 @@ function sparkline(vals, stroke){
     <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6" opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
     <circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${stroke}" vector-effect="non-scaling-stroke"/></svg>`;
 }
-const MONTH = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const monthLabel = key => MONTH[parseInt(key.slice(5),10)-1];
+/* Month names follow the language: Jan / janv. */
+const monthLabel = key =>
+  new Date(2001, parseInt(key.slice(5),10)-1, 1).toLocaleDateString(locale(), {month:"short"}).replace(".","");
 /* Round axis maximum so the gridline labels are numbers a person would say. */
 function niceMax(v){
   if(v<=0) return 1;
@@ -849,13 +1015,17 @@ function barChart(months, series){
       const x0 = pad.l + i*step + (step - bw*series.length - gap*(series.length-1))/2;
       return series.map((s,j)=>{
         const h = Math.max(0,(m[s.key]/max)*(H-pad.t-pad.b)), x = x0 + j*(bw+gap);
-        return `<rect class="dmark" x="${x}" y="${y(m[s.key])}" width="${bw}" height="${h}" rx="4" fill="${s.color}"${tip(`${s.label} · ${monthLabel(m.m)}`, m[s.key])}/>`;
+        const dim = state.focusMonth && state.focusMonth!==m.m ? ' opacity=".35"' : "";
+        return `<rect class="dmark" x="${x}" y="${y(m[s.key])}" width="${bw}" height="${h}" rx="4" fill="${s.color}"${dim}
+          style="animation-delay:${(i*3+j)*22}ms" data-pick="month:${m.m}"${tip(`${tr(s.label)} · ${monthLabel(m.m)}`, m[s.key])}/>`;
       }).join("");
     }).join("")}
     <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>
-    ${months.map((m,i)=>`<text x="${pad.l+i*step+step/2}" y="${H-10}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
+    ${months.map((m,i)=>`<text x="${pad.l+i*step+step/2}" y="${H-10}" text-anchor="middle" data-pick="month:${m.m}"
+       fill="${state.focusMonth===m.m?"var(--brass)":"var(--muted)"}" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
+    ${months.map((m,i)=>`<rect x="${pad.l+i*step}" y="${pad.t}" width="${step}" height="${H-pad.t-pad.b}" fill="transparent" data-pick="month:${m.m}"/>`).join("")}
   </svg>
-  <div class="legend">${series.map(s=>`<span><i class="dot" style="background:${s.color}"></i>${s.label}</span>`).join("")}</div>`;
+  <div class="legend">${series.map(s=>`<span><i class="dot" style="background:${s.color}"></i>${tr(s.label)}</span>`).join("")}</div>`;
 }
 
 function lineChart(months){
@@ -872,12 +1042,17 @@ function lineChart(months){
       <stop offset="0%" stop-color="var(--s-income)" stop-opacity=".28"/>
       <stop offset="100%" stop-color="var(--s-income)" stop-opacity="0"/></linearGradient></defs>
     <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="2 4"/>
-    <polygon points="${x(0)},${y(min)} ${pts} ${x(last)},${y(min)}" fill="url(#netfade)"/>
-    <polyline points="${pts}" fill="none" stroke="var(--s-income)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    ${vals.map((v,i)=>`<circle class="dmark" cx="${x(i)}" cy="${y(v)}" r="5" fill="transparent"${tip(monthLabel(months[i].m), v)}/>`).join("")}
-    <circle cx="${x(best)}" cy="${y(vals[best])}" r="3" fill="var(--bg)" stroke="var(--s-income)" stroke-width="2"/>
-    <circle cx="${x(last)}" cy="${y(vals[last])}" r="4.5" fill="var(--s-income)" stroke="var(--bg)" stroke-width="2"/>
-    <text x="${x(last)+10}" y="${y(vals[last])+3.5}" fill="var(--text)" font-size="11" font-family="JetBrains Mono">${money0(vals[last])}</text>
+    <polygon class="lyr" points="${x(0)},${y(min)} ${pts} ${x(last)},${y(min)}" fill="url(#netfade)"/>
+    <polyline class="trace" points="${pts}" fill="none" stroke="var(--s-income)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="--len:${Math.round(W*1.4)}"/>
+    <g class="lyr">
+      <circle cx="${x(best)}" cy="${y(vals[best])}" r="3" fill="var(--bg)" stroke="var(--s-income)" stroke-width="2"/>
+      <circle cx="${x(last)}" cy="${y(vals[last])}" r="4.5" fill="var(--s-income)" stroke="var(--bg)" stroke-width="2"/>
+      <text x="${x(last)+10}" y="${y(vals[last])+3.5}" fill="var(--text)" font-size="11" font-family="JetBrains Mono">${money0(vals[last])}</text>
+      ${state.focusMonth ? (()=>{ const i = months.findIndex(m=>m.m===state.focusMonth);
+        return i<0 ? "" : `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--brass)" stroke-dasharray="2 3"/>
+          <circle cx="${x(i)}" cy="${y(vals[i])}" r="5" fill="var(--brass)" stroke="var(--bg)" stroke-width="2"/>`; })() : ""}
+    </g>
+    ${vals.map((v,i)=>`<circle class="hit" cx="${x(i)}" cy="${y(v)}" r="9" fill="transparent" data-pick="month:${months[i].m}"${tip(monthLabel(months[i].m), v)}/>`).join("")}
     <text x="${pad.l-10}" y="${y(max)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${money0(max)}</text>
     <text x="${pad.l-10}" y="${y(min)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${money0(min)}</text>
     ${months.map((m,i)=>`<text x="${x(i)}" y="${H-9}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
@@ -888,12 +1063,13 @@ function lineChart(months){
    exercise. Length ranks them, one hue, every value labelled. */
 function rankChart(entries, total){
   const max = Math.max(...entries.map(e=>e[1]), 1);
-  return `<div class="rank">${entries.map(([name,v])=>`
-    <div class="r-row">
-      <span class="r-lab">${esc(name)}</span>
+  return `<div class="rank">${entries.map(([name,v],i)=>{
+    const pickable = !!CATS[name];   // the "Other" bucket is not a real category
+    return `<div class="r-row${pickable?"":" static"}${state.focusCat===name?" on":""}"${pickable?` data-pick="cat:${esc(name)}"`:""}>
+      <span class="r-lab">${esc(tr(name))}</span>
       <span>${fig(v,{color:false,cents:false})} <span class="faint" style="font-size:11px">${pct(v/(total||1),0)}</span></span>
-      <span class="r-track"><i class="r-fill" style="width:${(v/max*100).toFixed(1)}%"></i></span>
-    </div>`).join("")}</div>`;
+      <span class="r-track"><i class="r-fill" style="width:${(v/max*100).toFixed(1)}%;animation-delay:${i*45}ms"></i></span>
+    </div>`;}).join("")}</div>`;
 }
 function nextDate(month, day){ // next occurrence of a fixed month/day
   const now = new Date(2026,7,15); // demo "today"
@@ -916,68 +1092,87 @@ function estimateFor(c){
   return {st, out, tax: c.entity==="corp" ? out.total : out.totalDue};
 }
 
+function focusBar(sf){
+  if(!focused()) return "";
+  const bits = [];
+  if(state.focusMonth) bits.push(`<span class="chip">${monthLabel(state.focusMonth)} ${state.focusMonth.slice(0,4)} <button onclick="state.focusMonth=null;render()" aria-label="Clear month">×</button></span>`);
+  if(state.focusCat)   bits.push(`<span class="chip">${esc(tr(state.focusCat))} <button onclick="state.focusCat=null;render()" aria-label="Clear category">×</button></span>`);
+  return `<div class="focusbar">
+    <b>${tr("Focused on")}</b> ${bits.join(" ")}
+    <button class="linkbtn" onclick="clearFocus()">${tr("Show the full period")}</button>
+    <span class="focusnums">
+      <span>${tr("Revenue")}<b style="display:block;font-size:15px;color:var(--text)">${fig(sf.revenue,{cents:false,color:false})}</b></span>
+      <span>${tr("Expenses")}<b style="display:block;font-size:15px;color:var(--text)">${fig(sf.expenses+sf.payroll,{cents:false,color:false})}</b></span>
+      <span>${tr("Net")}<b style="display:block;font-size:15px;color:var(--text)">${fig(sf.bookProfit,{cents:false,color:false})}</b></span>
+      <span>${tr("Transactions")}<b style="display:block;font-size:15px;color:var(--text)" class="num">${focusTx().length}</b></span>
+    </span></div>`;
+}
+
 VIEWS.overview = () => {
-  const s = summarize(txns()), c = client();
+  const s = summarize(txns()), sf = summarize(focusTx()), c = client();
   const est = c ? estimateFor(c).out : null;
   const estTax = c ? estimateFor(c).tax : r2(DB.clients.reduce((a,x)=>a+estimateFor(x).tax,0));
   const ranked = Object.entries(s.byCat).sort((a,b)=>b[1]-a[1]);
   const topCats = ranked.slice(0,6);
   const otherCats = ranked.slice(6).reduce((a,e)=>a+e[1],0);
-  if(otherCats) topCats.push([`Other (${ranked.length-6} categories)`, r2(otherCats)]);
+  if(otherCats) topCats.push([`${tr("Other")} (${ranked.length-6} ${tr("categories")})`, r2(otherCats)]);
   const spent = ranked.reduce((a,e)=>a+e[1],0);
   const margin = s.revenue ? s.bookProfit/s.revenue : 0;
   const reserved = r2(s.gstCollected - s.itc);   // tax already collected and held
 
   return `
+  ${focusBar(sf)}
   <div class="grid g4" style="margin-bottom:14px">
-    ${kpi("Revenue", fig(s.revenue,{cents:false,color:false}), `${s.months.length} months · net of sales tax`, null,
-      s.months.map(m=>m.income), {value:trend(s.months,m=>m.income), goodWhenUp:true})}
-    ${kpi("Operating expenses", fig(s.expenses+s.payroll,{cents:false,color:false}), `incl. payroll ${money0(s.payroll)}`, "var(--maple)",
-      s.months.map(m=>m.expenses+m.payroll), {value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false})}
-    ${kpi("Net income", fig(s.bookProfit,{cents:false,color:false}), `margin ${pct(margin,1)}`, "var(--jade)",
-      s.months.map(m=>m.income-m.expenses-m.payroll), {value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true})}
-    ${kpi("Estimated tax", fig(estTax,{cents:false,color:false}), c ? (c.entity==="corp"?"T2 corporate, this year":"T1 self-employed, this year") : "sum of each client's own return", "var(--brass)")}
+    ${kpi(tr("Revenue"), fig(sf.revenue,{cents:false,color:false}), focused()? tr("focused slice") : `${s.months.length} ${tr("months · net of sales tax")}`, null,
+      s.months.map(m=>m.income), focused()?null:{value:trend(s.months,m=>m.income), goodWhenUp:true})}
+    ${kpi(tr("Operating expenses"), fig(sf.expenses+sf.payroll,{cents:false,color:false}), `${tr("incl. payroll")} ${money0(sf.payroll)}`, "var(--maple)",
+      s.months.map(m=>m.expenses+m.payroll), focused()?null:{value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false})}
+    ${kpi(tr("Net income"), fig(sf.bookProfit,{cents:false,color:false}), `${tr("margin")} ${pct(sf.revenue?sf.bookProfit/sf.revenue:0,1)}`, "var(--jade)",
+      s.months.map(m=>m.income-m.expenses-m.payroll), focused()?null:{value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true})}
+    ${kpi(tr("Estimated tax"), fig(estTax,{cents:false,color:false}), c ? (c.entity==="corp"?tr("T2 corporate, this year"):tr("T1 self-employed, this year")) : tr("sum of each client's own return"), "var(--brass)")}
   </div>
 
   <div class="grid g3" style="margin-bottom:14px">
     <div class="card span2">
-      <h3>Income, payroll and expenses<span class="sub">by month, ${state.year}</span></h3>
+      <h3>${tr("Income, payroll and expenses")}<span class="sub">${tr("by month")}, ${state.year} · ${tr("click a month to focus the page")}</span></h3>
       ${barChart(s.months, [
         {key:"income",  label:"Income",   color:"var(--s-income)"},
         {key:"payroll", label:"Payroll",  color:"var(--s-payroll)"},
         {key:"expenses",label:"Expenses", color:"var(--s-expense)"}])}
     </div>
     <div class="card">
-      <h3>Where the money goes<span class="sub">${money0(spent)} out</span></h3>
+      <h3>${tr("Where the money goes")}<span class="sub">${money0(spent)} ${tr("out")} · ${tr("click a category")}</span></h3>
       ${rankChart(topCats, spent)}
     </div>
   </div>
 
   <div class="grid g3" style="margin-bottom:14px">
     <div class="card span2">
-      <h3>Net profit by month<span class="sub">revenue less expenses and payroll</span></h3>
+      <h3>${tr("Net profit by month")}<span class="sub">${tr("revenue less expenses and payroll")}</span></h3>
       ${lineChart(s.months)}
       <div class="grid g3" style="margin-top:16px;gap:10px">
-        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">Best month</div>
+        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Best month")}</div>
           <div style="font-size:15px;margin-top:4px">${(()=>{const b=s.months.reduce((x,m)=>(m.income-m.expenses-m.payroll)>(x.income-x.expenses-x.payroll)?m:x,s.months[0]||{m:"—",income:0,expenses:0,payroll:0}); return `${monthLabel(b.m)||"—"} · ${fig(b.income-b.expenses-b.payroll,{cents:false})}`;})()}</div></div>
-        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">Monthly average</div>
+        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Monthly average")}</div>
           <div style="font-size:15px;margin-top:4px">${fig(s.months.length?s.bookProfit/s.months.length:0,{cents:false})}</div></div>
-        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">Months in the red</div>
-          <div style="font-size:15px;margin-top:4px" class="num">${s.months.filter(m=>m.income-m.expenses-m.payroll<0).length} of ${s.months.length}</div></div>
+        <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Months in the red")}</div>
+          <div style="font-size:15px;margin-top:4px" class="num">${s.months.filter(m=>m.income-m.expenses-m.payroll<0).length} ${tr("of")} ${s.months.length}</div></div>
       </div>
     </div>
     <div class="card">
-      <h3>Tax to set aside<span class="sub">against ${money0(Math.max(0,s.bookProfit))} of profit</span></h3>
+      <h3>${tr("Tax to set aside")}<span class="sub">${tr("against")} ${money0(Math.max(0,sf.bookProfit))} ${tr("of profit")}</span></h3>
       <div class="val num" style="font-size:24px;letter-spacing:-.03em">${fig(estTax,{cents:false,color:false})}</div>
       <div class="meter"><i style="width:${Math.min(100,Math.max(0,(reserved/(estTax||1))*100)).toFixed(1)}%"></i><u style="left:100%"></u></div>
-      <div class="mlegend"><span>Sales tax already held ${money0(reserved)}</span><span>${pct(Math.min(1,reserved/(estTax||1)),0)}</span></div>
-      <div class="notice" style="margin-top:14px">Income tax is not collected for you. Moving ${pct(estTax/Math.max(s.revenue,1),0)} of every deposit into a separate account covers this estimate.</div>
+      <div class="mlegend"><span>${tr("Sales tax already held")} ${money0(reserved)}</span><span>${pct(Math.min(1,reserved/(estTax||1)),0)}</span></div>
+      <div class="notice" style="margin-top:14px">${LANG==="fr"
+        ? `L'impôt sur le revenu n'est pas perçu à la source. Virer ${pct(estTax/Math.max(s.revenue,1),0)} de chaque dépôt dans un compte distinct couvre cette estimation.`
+        : `Income tax is not collected for you. Moving ${pct(estTax/Math.max(s.revenue,1),0)} of every deposit into a separate account covers this estimate.`}</div>
     </div>
   </div>
 
   <div class="grid g1" style="margin-bottom:14px">
     <div class="card">
-      <h3>What needs attention<span class="sub">dates computed from today</span></h3>
+      <h3>${tr("What needs attention")}<span class="sub">${tr("dates computed from today")}</span></h3>
       <div class="grid g2" style="gap:10px">
         <div class="notice"><b>${s.review}</b> transaction${s.review===1?"":"s"} unmatched. ${can("edit")?"Open the ledger to categorize them.":"Your accountant is working through them."}</div>
         <div class="notice">GST/HST net tax this year: <b class="num">${money(s.gstNet)}</b>. Quarterly filers: next return due ${nextDate(8,30)}.</div>
@@ -989,18 +1184,18 @@ VIEWS.overview = () => {
 
   <div class="grid g2">
     <div class="card">
-      <h3>Tax position<span class="sub">${c ? esc(c.name) : "each client on its own return"}</span></h3>
+      <h3>${tr("Tax position")}<span class="sub">${c ? esc(c.name) : tr("each client on its own return")}</span></h3>
       ${c ? tapeHTML(est.tape, c.entity==="corp" ? "T2 estimate" : "T1 estimate")
           : tapeHTML(DB.clients.flatMap(x=>{
               const {st,tax} = estimateFor(x);
-              return [{l:x.name, em:`${RATES.prov[x.prov].name} · ${x.entity==="corp"?"T2 corporate":"T1 self-employed"} · net income ${money(st.netIncome)}`, v:tax}];
+              return [{l:x.name, em:`${tr(RATES.prov[x.prov].name)} · ${x.entity==="corp"?tr("T2 corporate"):tr("T1 self-employed")} · ${tr("net income")} ${money(st.netIncome)}`, v:tax}];
             }).concat([{k:"grand", l:"Combined estimated tax", v:estTax},
                        {k:"note", l:"Pick a client above to open its full computation."}]), "Practice roll-up")}
     </div>
     <div class="card">
-      <h3>Recent activity</h3>
-      <table><thead><tr><th>Date</th><th>Party</th><th>Category</th><th class="r">Net</th><th class="r">Tax</th><th class="r">Status</th></tr></thead>
-      <tbody>${txns().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(t=>rowHTML(t)).join("")}</tbody></table>
+      <h3>${focused()?tr("Transactions in focus"):tr("Recent activity")}<span class="sub">${focusTx().length} ${tr("rows")}</span></h3>
+      <table><thead><tr><th>${tr("Date")}</th><th>${tr("Party")}</th><th>${tr("Category")}</th><th class="r">${tr("Net")}</th><th class="r">${tr("Tax")}</th><th class="r">${tr("Status")}</th></tr></thead>
+      <tbody>${focusTx().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(x=>rowHTML(x)).join("")}</tbody></table>
     </div>
   </div>`;
 };
@@ -1009,12 +1204,12 @@ const rowHTML = (t, actions) => `<tr>
   <td class="num faint">${t.date.slice(5)}</td>
   <td>${esc(t.vendor)}</td>
   <td class="muted">${actions && can("edit")
-      ? `<select class="inline" onchange="reclassify('${t.id}',this.value)" aria-label="Category for ${esc(t.vendor)}">${Object.keys(CATS).map(k=>`<option ${k===t.cat?"selected":""}>${k}</option>`).join("")}</select>`
-      : esc(t.cat)}</td>
+      ? `<select class="inline" onchange="reclassify('${t.id}',this.value)" aria-label="Category for ${esc(t.vendor)}">${Object.keys(CATS).map(k=>`<option value="${esc(k)}" ${k===t.cat?"selected":""}>${esc(tr(k))}</option>`).join("")}</select>`
+      : esc(tr(t.cat))}</td>
   <td class="r">${fig(t.net, {color: t.net<0 ? true : "pos"})}</td>
   <td class="r muted">${t.tax?fig(Math.abs(t.tax),{color:false}):"—"}</td>
-  <td class="r">${t.status==="matched"?'<span class="tag ok">matched</span>':'<span class="tag bad">review</span>'}</td>
-  ${actions && can("edit") ? `<td class="r">${t.status==="review"?`<button class="rowbtn" onclick="approveTx('${t.id}')">Approve</button> `:""}<button class="rowbtn danger" onclick="deleteTx('${t.id}')" aria-label="Delete ${esc(t.vendor)}">Delete</button></td>` : ""}</tr>`;
+  <td class="r">${t.status==="matched"?`<span class="tag ok">${tr("matched")}</span>`:`<span class="tag bad">${tr("review")}</span>`}</td>
+  ${actions && can("edit") ? `<td class="r">${t.status==="review"?`<button class="rowbtn" onclick="approveTx('${t.id}')">${tr("Approve")}</button> `:""}<button class="rowbtn danger" onclick="deleteTx('${t.id}')" aria-label="Delete ${esc(t.vendor)}">${tr("Delete")}</button></td>` : ""}</tr>`;
 
 function findTx(id){ const t = DB.tx.find(x=>x.id===id); return t && inScope(t.clientId) ? t : null; }
 function reclassify(id, cat){
@@ -1084,11 +1279,11 @@ VIEWS.clients = () => `
     <h3>Add a client</h3>
     <div class="formrow">
       <label class="f"><span>Business name</span><input id="ncName" placeholder="e.g. Cedar Line Logistics"></label>
-      <label class="f"><span>Province</span><select id="ncProv">${Object.keys(RATES.sales).map(p=>`<option value="${p}">${p}</option>`).join("")}</select></label>
+      <label class="f"><span>${tr("Province")}</span><select id="ncProv">${Object.keys(RATES.sales).map(p=>`<option value="${p}">${p}</option>`).join("")}</select></label>
       <label class="f"><span>Entity</span><select id="ncEnt"><option value="sole">Sole proprietor</option><option value="corp">Corporation</option></select></label>
       <label class="f"><span>Fiscal year-end</span><input id="ncYE" value="Dec 31"></label>
     </div>
-    <button class="btn" onclick="addClient()">Add client</button>
+    <button class="btn" onclick="addClient()">${tr("Add client")}</button>
   </div>`;
 
 function addClient(){
@@ -1108,37 +1303,37 @@ VIEWS.ledger = () => {
   const s = summarize(txns());
   return `
   <div class="grid g4" style="margin-bottom:14px">
-    ${kpi("Transactions", `${list.length}${list.length!==all.length?` <span class="faint" style="font-size:13px">of ${all.length}</span>`:""}`, `${s.review} flagged for review`)}
-    ${kpi("Sales tax collected", money0(s.gstCollected), "goes on line 103")}
-    ${kpi("Input tax credits", money0(s.itc), "recoverable tax paid")}
-    ${kpi("Non-deductible add-back", money0(s.meals*(1-RATES.mealsDeductible)), "50% of meals — ITA 67.1", "var(--maple)")}
+    ${kpi(tr("Transactions"), `${list.length}${list.length!==all.length?` <span class="faint" style="font-size:13px">of ${all.length}</span>`:""}`, `${s.review} flagged for review`)}
+    ${kpi(tr("Sales tax collected"), money0(s.gstCollected), "goes on line 103")}
+    ${kpi(tr("Input tax credits"), money0(s.itc), "recoverable tax paid")}
+    ${kpi(tr("Non-deductible add-back"), money0(s.meals*(1-RATES.mealsDeductible)), "50% of meals — ITA 67.1", "var(--maple)")}
   </div>
   ${!can("post") ? `<div class="notice" style="margin-bottom:14px">You are signed in as a client. The ledger is read-only here — ask Boreal to post or reclassify anything that looks wrong.</div>` : `
   <div class="card" style="margin-bottom:14px">
-    <h3>Record a transaction</h3>
+    <h3>${tr("Record a transaction")}</h3>
     <div class="formrow">
-      <label class="f"><span>Date</span><input type="date" id="txDate" value="2026-08-15"></label>
-      <label class="f"><span>Client</span><select id="txClient">${visibleClients().map(c=>`<option value="${c.id}" ${c.id===state.clientId?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
-      <label class="f"><span>Party</span><input id="txVendor" placeholder="Vendor or customer"></label>
-      <label class="f"><span>Category</span><select id="txCat">${Object.keys(CATS).map(k=>`<option>${k}</option>`).join("")}</select></label>
+      <label class="f"><span>${tr("Date")}</span><input type="date" id="txDate" value="2026-08-15"></label>
+      <label class="f"><span>${tr("Client")}</span><select id="txClient">${visibleClients().map(c=>`<option value="${c.id}" ${c.id===state.clientId?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="f"><span>${tr("Party")}</span><input id="txVendor" placeholder="Vendor or customer"></label>
+      <label class="f"><span>${tr("Category")}</span><select id="txCat">${Object.keys(CATS).map(k=>`<option value="${esc(k)}">${esc(tr(k))}</option>`).join("")}</select></label>
       <label class="f"><span>Amount before tax</span><input type="number" id="txNet" step="0.01" placeholder="0.00"></label>
       <label class="f"><span>Sales tax</span><select id="txTax"><option value="auto">Apply client rate</option><option value="0">Exempt / zero-rated</option></select></label>
     </div>
-    <button class="btn" onclick="addTx()">Post to ledger</button>
+    <button class="btn" onclick="addTx()">${tr("Post to ledger")}</button>
     <span class="faint" style="margin-left:12px">Expenses post as negative automatically.</span>
   </div>`}
   <div class="card">
-    <h3>Ledger<span class="sub">${state.clientId==="all"?"all clients":esc(client().name)} · ${state.year}</span></h3>
+    <h3>${tr("Ledger")}<span class="sub">${state.clientId==="all"?"all clients":esc(client().name)} · ${state.year}</span></h3>
     <div class="filters">
-      <label class="f"><span>Search</span><input type="search" id="fq" value="${esc(state.q)}" placeholder="Party or category" oninput="state.q=this.value;refreshLedger()"></label>
-      <label class="f"><span>Category</span><select id="fcat" onchange="state.fCat=this.value;refreshLedger()">
-        <option value="all">All categories</option>${Object.keys(CATS).map(k=>`<option ${k===state.fCat?"selected":""}>${k}</option>`).join("")}</select></label>
-      <label class="f"><span>Status</span><select id="fst" onchange="state.fStatus=this.value;refreshLedger()">
-        <option value="all">Any status</option><option value="matched" ${state.fStatus==="matched"?"selected":""}>Matched</option><option value="review" ${state.fStatus==="review"?"selected":""}>Needs review</option></select></label>
-      <button class="btn ghost" onclick="exportCSV()">Export CSV</button>
-      ${state.q||state.fCat!=="all"||state.fStatus!=="all" ? `<button class="linkbtn" onclick="state.q='';state.fCat='all';state.fStatus='all';render()">Clear filters</button>`:""}
+      <label class="f"><span>${tr("Search")}</span><input type="search" id="fq" value="${esc(state.q)}" placeholder="Party or category" oninput="state.q=this.value;refreshLedger()"></label>
+      <label class="f"><span>${tr("Category")}</span><select id="fcat" onchange="state.fCat=this.value;refreshLedger()">
+        <option value="all">${tr("All categories")}</option>${Object.keys(CATS).map(k=>`<option value="${esc(k)}" ${k===state.fCat?"selected":""}>${esc(tr(k))}</option>`).join("")}</select></label>
+      <label class="f"><span>${tr("Status")}</span><select id="fst" onchange="state.fStatus=this.value;refreshLedger()">
+        <option value="all">${tr("Any status")}</option><option value="matched" ${state.fStatus==="matched"?"selected":""}>${tr("Matched")}</option><option value="review" ${state.fStatus==="review"?"selected":""}>${tr("Needs review")}</option></select></label>
+      <button class="btn ghost" onclick="exportCSV()">${tr("Export CSV")}</button>
+      ${state.q||state.fCat!=="all"||state.fStatus!=="all" ? `<button class="linkbtn" onclick="state.q='';state.fCat='all';state.fStatus='all';render()">${tr("Clear filters")}</button>`:""}
     </div>
-    <table><thead><tr><th>Date</th><th>Party</th><th>Category</th><th class="r">Net</th><th class="r">Tax</th><th class="r">Status</th>${can("edit")?`<th class="r">Actions</th>`:""}</tr></thead>
+    <table><thead><tr><th>${tr("Date")}</th><th>${tr("Party")}</th><th>${tr("Category")}</th><th class="r">${tr("Net")}</th><th class="r">${tr("Tax")}</th><th class="r">${tr("Status")}</th>${can("edit")?`<th class="r">${tr("Actions")}</th>`:""}</tr></thead>
     <tbody id="ledgerBody">${ledgerRows(list)}</tbody></table>
   </div>`;
 };
@@ -1215,14 +1410,14 @@ VIEWS.payroll = () => {
   const totCost  = r2(runs.reduce((a,x)=>a+x.r.cost,0));
   return `
   <div class="grid g4" style="margin-bottom:14px">
-    ${kpi("Gross per run", money0(totGross), `${emps.length} employees`)}
-    ${kpi("Net pay", money0(totNet), "deposited to employees", "var(--jade)")}
-    ${kpi("Remittance", money0(totRem), "tax + CPP ×2 + EI ×2.4", "var(--brass)")}
-    ${kpi("Employer cost", money0(totCost), "gross plus employer share", "var(--maple)")}
+    ${kpi(tr("Gross")+" / "+tr("Pay periods"), money0(totGross), `${emps.length} employees`)}
+    ${kpi(tr("Net pay"), money0(totNet), "deposited to employees", "var(--jade)")}
+    ${kpi(tr("Remittance to CRA"), money0(totRem), "tax + CPP ×2 + EI ×2.4", "var(--brass)")}
+    ${kpi(tr("Employer cost"), money0(totCost), "gross plus employer share", "var(--maple)")}
   </div>
   <div class="card" style="margin-bottom:14px">
-    <h3>Payroll register<span class="sub">current pay period</span></h3>
-    <table><thead><tr><th>Employee</th><th>Role</th><th class="r">Gross</th><th class="r">CPP</th><th class="r">EI</th><th class="r">Tax</th><th class="r">Net</th><th class="r">Employer cost</th></tr></thead>
+    <h3>${tr("Payroll register")}<span class="sub">${tr("current pay period")}</span></h3>
+    <table><thead><tr><th>${tr("Employee")}</th><th>${tr("Role")}</th><th class="r">${tr("Gross")}</th><th class="r">${tr("CPP contribution")}</th><th class="r">${tr("EI premium")}</th><th class="r">${tr("Tax")}</th><th class="r">${tr("Net")}</th><th class="r">${tr("Employer cost")}</th></tr></thead>
     <tbody>${runs.map(({e,r})=>`<tr>
       <td>${esc(e.name)}</td><td class="muted">${esc(e.role)} · ${e.periods}/yr</td>
       <td class="r">${fig(r.gross,{color:false})}</td><td class="r neg">${fig(r.cppP,{color:false})}</td>
@@ -1231,15 +1426,15 @@ VIEWS.payroll = () => {
   </div>
   <div class="grid g2">
     <div class="card">
-      <h3>Paycheque detail<span class="sub">${runs.length?esc(runs[0].e.name):"—"}</span></h3>
+      <h3>${tr("Paycheque detail")}<span class="sub">${runs.length?esc(runs[0].e.name):"—"}</span></h3>
       ${runs.length ? tapeHTML(runs[0].r.tape, "T4127 annualized method") : `<p class="faint">No employees on file for this client.</p>`}
     </div>
     <div class="card">
-      <h3>Try a salary<span class="sub">what it costs and what lands in the bank</span></h3>
+      <h3>${tr("Try a salary")}<span class="sub">${tr("what it costs and what lands in the bank")}</span></h3>
       <div class="formrow">
-        <label class="f"><span>Annual salary</span><input type="number" id="pyAnnual" value="85000" step="1000" oninput="renderPayCalc()"></label>
-        <label class="f"><span>Pay periods</span><select id="pyPeriods" onchange="renderPayCalc()"><option value="52">Weekly (52)</option><option value="26" selected>Biweekly (26)</option><option value="24">Semi-monthly (24)</option><option value="12">Monthly (12)</option></select></label>
-        <label class="f"><span>Province</span><select id="pyProv" onchange="renderPayCalc()">${Object.keys(RATES.prov).map(p=>`<option value="${p}" ${p===provOf()?"selected":""}>${RATES.prov[p].name}</option>`).join("")}</select></label>
+        <label class="f"><span>${tr("Annual salary")}</span><input type="number" id="pyAnnual" value="85000" step="1000" oninput="renderPayCalc()"></label>
+        <label class="f"><span>${tr("Pay periods")}</span><select id="pyPeriods" onchange="renderPayCalc()"><option value="52">Weekly (52)</option><option value="26" selected>Biweekly (26)</option><option value="24">Semi-monthly (24)</option><option value="12">Monthly (12)</option></select></label>
+        <label class="f"><span>${tr("Province")}</span><select id="pyProv" onchange="renderPayCalc()">${Object.keys(RATES.prov).map(p=>`<option value="${p}" ${p===provOf()?"selected":""}>${tr(RATES.prov[p].name)}</option>`).join("")}</select></label>
       </div>
       <div id="payCalc"></div>
     </div>
@@ -1256,10 +1451,10 @@ VIEWS.tax = () => {
   const corp = c && c.entity==="corp";
   return `
   <div class="card" style="margin-bottom:14px">
-    <h3>Inputs<span class="sub">pre-filled from the ledger — override anything</span></h3>
+    <h3>${tr("Inputs")}<span class="sub">pre-filled from the ledger — override anything</span></h3>
     <div class="formrow">
       <label class="f"><span>Entity</span><select id="txnEntity" onchange="renderTaxCalc()"><option value="sole" ${!corp?"selected":""}>Sole proprietor (T1)</option><option value="corp" ${corp?"selected":""}>Corporation (T2)</option></select></label>
-      <label class="f"><span>Province</span><select id="txnProv" onchange="renderTaxCalc()">${Object.keys(RATES.prov).map(p=>`<option value="${p}" ${p===provOf()?"selected":""}>${RATES.prov[p].name}</option>`).join("")}</select></label>
+      <label class="f"><span>${tr("Province")}</span><select id="txnProv" onchange="renderTaxCalc()">${Object.keys(RATES.prov).map(p=>`<option value="${p}" ${p===provOf()?"selected":""}>${tr(RATES.prov[p].name)}</option>`).join("")}</select></label>
       <label class="f"><span>Business income</span><input type="number" id="txnBiz" value="${Math.max(0,Math.round(s.netIncome))}" step="500" oninput="renderTaxCalc()"></label>
       <label class="f"><span>Employment income</span><input type="number" id="txnEmp" value="0" step="500" oninput="renderTaxCalc()"></label>
       <label class="f"><span>Other income</span><input type="number" id="txnOther" value="0" step="500" oninput="renderTaxCalc()"></label>
@@ -1269,7 +1464,7 @@ VIEWS.tax = () => {
     </div>
   </div>
   <div class="grid g2">
-    <div class="card"><h3>Computation</h3><div id="taxCalc"></div></div>
+    <div class="card"><h3>${tr("Computation")}</h3><div id="taxCalc"></div></div>
     <div class="card">
       <h3>How the ledger became taxable income</h3>
       ${tapeHTML([
@@ -1337,48 +1532,48 @@ VIEWS.invoice = () => {
   const outstanding = r2(list.filter(i=>i.status!=="paid").reduce((a,i)=>a+invTotals(i).total,0));
   return `
   <div class="grid g4" style="margin-bottom:14px">
-    ${kpi("Invoices", list.length, `${list.filter(i=>i.status==="draft").length} draft · ${list.filter(i=>i.status==="sent").length} sent`)}
-    ${kpi("Outstanding", money0(outstanding), "sent and unpaid", "var(--brass)")}
-    ${kpi("Collected", money0(r2(list.filter(i=>i.status==="paid").reduce((a,i)=>a+invTotals(i).total,0))), "posted to the ledger", "var(--jade)")}
-    ${kpi("Sales tax billed", money0(r2(list.reduce((a,i)=>a+invTotals(i).tax,0))), "owed to CRA on collection", "var(--maple)")}
+    ${kpi(tr("Invoices"), list.length, `${list.filter(i=>i.status==="draft").length} draft · ${list.filter(i=>i.status==="sent").length} sent`)}
+    ${kpi(tr("Outstanding"), money0(outstanding), "sent and unpaid", "var(--brass)")}
+    ${kpi(tr("Collected"), money0(r2(list.filter(i=>i.status==="paid").reduce((a,i)=>a+invTotals(i).total,0))), "posted to the ledger", "var(--jade)")}
+    ${kpi(tr("Sales tax billed"), money0(r2(list.reduce((a,i)=>a+invTotals(i).tax,0))), "owed to CRA on collection", "var(--maple)")}
   </div>
   <div class="card" style="margin-bottom:14px">
-    <h3>Invoices<span class="sub">${state.clientId==="all"?"all clients":esc(client().name)}</span></h3>
-    <table><thead><tr><th>Number</th><th>Customer</th><th>Issued</th><th>Terms</th><th class="r">Subtotal</th><th class="r">Tax</th><th class="r">Total</th><th class="r">Status</th><th class="r">Actions</th></tr></thead>
+    <h3>${tr("Invoices")}<span class="sub">${state.clientId==="all"?"all clients":esc(client().name)}</span></h3>
+    <table><thead><tr><th>${tr("Number")}</th><th>${tr("Customer")}</th><th>${tr("Issued")}</th><th>${tr("Terms")}</th><th class="r">${tr("Subtotal")}</th><th class="r">${tr("Tax")}</th><th class="r">${tr("Total")}</th><th class="r">${tr("Status")}</th><th class="r">${tr("Actions")}</th></tr></thead>
     <tbody>${list.map(i=>{
       const t = invTotals(i);
-      const tag = i.status==="paid"?'<span class="tag ok">paid</span>':i.status==="sent"?'<span class="tag warn">sent</span>':'<span class="tag">draft</span>';
+      const tag = i.status==="paid"?'<span class="tag ok">${tr("paid")}</span>':i.status==="sent"?'<span class="tag warn">${tr("sent")}</span>':'<span class="tag">${tr("draft")}</span>';
       return `<tr>
         <td class="num">${esc(i.no)}</td><td>${esc(i.to)}</td>
         <td class="num faint">${i.date}</td><td class="muted">${esc(i.terms)} · ${i.prov}</td>
         <td class="r">${fig(t.subtotal,{color:false})}</td><td class="r muted">${fig(t.tax,{color:false})}</td>
         <td class="r">${fig(t.total,{color:false})}</td><td class="r">${tag}</td>
         <td class="r">${can("invoiceEdit") ? [
-            i.status==="draft"?`<button class="rowbtn" onclick="setInvoice('${i.id}','sent')">Send</button>`:"",
-            i.status!=="paid"?`<button class="rowbtn" onclick="markPaid('${i.id}')">Mark paid</button>`:"",
-            `<button class="rowbtn danger" onclick="deleteInvoice('${i.id}')">Delete</button>`
-          ].filter(Boolean).join(" ") : `<span class="faint" style="font-size:11px">view only</span>`}</td></tr>`;
+            i.status==="draft"?`<button class="rowbtn" onclick="setInvoice('${i.id}','sent')">${tr("Send")}</button>`:"",
+            i.status!=="paid"?`<button class="rowbtn" onclick="markPaid('${i.id}')">${tr("Mark paid")}</button>`:"",
+            `<button class="rowbtn danger" onclick="deleteInvoice('${i.id}')">${tr("Delete")}</button>`
+          ].filter(Boolean).join(" ") : `<span class="faint" style="font-size:11px">${tr("view only")}</span>`}</td></tr>`;
     }).join("") || `<tr><td colspan="9" class="faint">No invoices yet.</td></tr>`}</tbody></table>
     ${can("invoiceEdit")?`<div class="notice" style="margin-top:14px">Marking an invoice paid posts the sale and the tax collected straight to the ledger, where it flows into the GST/HST return.</div>`:""}
   </div>
   <div class="grid ${can("invoiceEdit")?"g2":"g1"}">
     ${!can("invoiceEdit") ? "" : `
     <div class="card">
-      <h3>Build an invoice</h3>
+      <h3>${tr("Build an invoice")}</h3>
       <div class="formrow">
-        <label class="f"><span>From client</span><select id="invClient" onchange="renderInvoice()">${visibleClients().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label>
-        <label class="f"><span>Bill to</span><input id="invTo" value="Kestrel Media Ltd." oninput="renderInvoice()"></label>
-        <label class="f"><span>Customer province</span><select id="invProv" onchange="renderInvoice()">${Object.keys(RATES.sales).map(p=>`<option value="${p}" ${p==="ON"?"selected":""}>${p}</option>`).join("")}</select></label>
-        <label class="f"><span>Invoice number</span><input id="invNo" value="${nextInvoiceNo()}" oninput="renderInvoice()"></label>
+        <label class="f"><span>${tr("From client")}</span><select id="invClient" onchange="renderInvoice()">${visibleClients().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label>
+        <label class="f"><span>${tr("Bill to")}</span><input id="invTo" value="Kestrel Media Ltd." oninput="renderInvoice()"></label>
+        <label class="f"><span>${tr("Customer province")}</span><select id="invProv" onchange="renderInvoice()">${Object.keys(RATES.sales).map(p=>`<option value="${p}" ${p==="ON"?"selected":""}>${p}</option>`).join("")}</select></label>
+        <label class="f"><span>${tr("Invoice number")}</span><input id="invNo" value="${nextInvoiceNo()}" oninput="renderInvoice()"></label>
         <label class="f"><span>Terms</span><select id="invTerms" onchange="renderInvoice()"><option>Net 15</option><option selected>Net 30</option><option>Due on receipt</option></select></label>
       </div>
       <div id="invItems"></div>
-      <button class="btn ghost" onclick="addItem()" style="margin-top:10px">Add line</button>
-      <button class="btn" onclick="saveInvoice()" style="margin-left:8px">Save as draft</button>
-      <button class="btn ghost" onclick="window.print()" style="margin-left:8px">Print</button>
+      <button class="btn ghost" onclick="addItem()" style="margin-top:10px">${tr("Add line")}</button>
+      <button class="btn" onclick="saveInvoice()" style="margin-left:8px">${tr("Save as draft")}</button>
+      <button class="btn ghost" onclick="window.print()" style="margin-left:8px">${tr("Print")}</button>
       <div class="notice" style="margin-top:14px">Sales tax follows the place-of-supply rules: charge the rate of the customer's province, not yours.</div>
     </div>`}
-    <div class="card"><h3>${can("invoiceEdit")?"Preview":"Latest invoice"}</h3><div id="invOut"></div>
+    <div class="card"><h3>${can("invoiceEdit")?tr("Preview"):tr("Latest invoice")}</h3><div id="invOut"></div>
       ${can("invoiceEdit")?"":`<div class="notice" style="margin-top:14px">Only Boreal issues invoices on your behalf. Ask them to raise or amend one.</div>`}</div>
   </div>`;
 };
@@ -1462,8 +1657,8 @@ VIEWS.activity = () => {
   return `
   <div class="grid g2" style="margin-bottom:14px">
     <div class="card">
-      <h3>Activity log<span class="sub">who changed what, and when</span></h3>
-      <table><thead><tr><th>When</th><th>Who</th><th>Role</th><th>Action</th></tr></thead>
+      <h3>${tr("Activity log")}<span class="sub">${tr("who changed what, and when")}</span></h3>
+      <table><thead><tr><th>${tr("When")}</th><th>${tr("Who")}</th><th>${tr("Role")}</th><th>${tr("Action")}</th></tr></thead>
       <tbody>${entries.map(e=>`<tr>
         <td class="num faint" style="white-space:nowrap">${esc(e.ts)}</td>
         <td>${esc(e.user)}</td>
@@ -1472,8 +1667,8 @@ VIEWS.activity = () => {
         || `<tr><td colspan="4" class="faint">Nothing recorded yet. Post, approve or invoice something.</td></tr>`}</tbody></table>
     </div>
     <div class="card">
-      <h3>Your permissions<span class="sub">${role().label} account</span></h3>
-      <table><thead><tr><th>Capability</th><th class="r">${esc(PERMS.accountant.label)}</th><th class="r">${esc(PERMS.client.label)}</th></tr></thead>
+      <h3>${tr("Your permissions")}<span class="sub">${role().label} account</span></h3>
+      <table><thead><tr><th>${tr("Capability")}</th><th class="r">${esc(PERMS.accountant.label)}</th><th class="r">${esc(PERMS.client.label)}</th></tr></thead>
       <tbody>${[
         ["See every client","seeAllClients"],["Post to the ledger","post"],["Reclassify and approve","edit"],
         ["Delete records","delete"],["Add a client","addClient"],["Issue invoices","invoiceEdit"],
@@ -1567,10 +1762,29 @@ const TITLES = {
   cca:["Capital assets","CCA schedule"], invoice:["Billing","Invoices"], activity:["Audit","Activity log"],
   checks:["Verification","Engine checks"], locked:["Restricted","Not available"]
 };
+/* Everything outside #view is static markup, so it gets translated in place. */
+function paintChrome(){
+  $$(".nav").forEach(b => { const [,label] = TITLES[b.dataset.view]; b.lastChild.textContent = tr(label); });
+  $$(".navgroup>span").forEach(s => s.textContent = tr(s.dataset.en || (s.dataset.en = s.textContent)));
+  $("#lblClient").textContent = tr("Client");
+  $("#lblYear").textContent   = tr("Tax year");
+  $("#lblUser").textContent   = tr("Signed in");
+  $("#lblLang").textContent   = LANG==="fr" ? "Langue" : "Language";
+  $$(".langtog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang===LANG)));
+  $("#app .brand small").textContent = tr("Accounting works");
+  if(session){
+    $("#userRole").textContent = tr(role().label);
+    $(".userchip .linkbtn").textContent = tr("Sign out");
+  }
+  $("footer").innerHTML = LANG==="fr"
+    ? `Données de démonstration. Taux chargés : <b class="brass">année d'imposition 2025</b> (fédéral, ON/BC/AB/QC/NS, RPC, AE, TPS/TVH/TVP/TVQ, sociétés, DPA). Estimations pour discussion avec le client, non une déclaration produite. À valider auprès de l'ARC.`
+    : `Demo data only. Rates loaded: <b class="brass">2025 tax year</b> (federal, ON/BC/AB/QC/NS, CPP, EI, GST/HST/PST/QST, corporate, CCA). Figures are estimates for client conversations, not a filed return. Verify against CRA before filing.`;
+}
+
 function buildClientSelect(){
   const cs = visibleClients();
   $("#clientField").hidden = !can("seeAllClients");
-  $("#clientSel").innerHTML = (can("seeAllClients") ? `<option value="all">All clients</option>` : "") +
+  $("#clientSel").innerHTML = (can("seeAllClients") ? `<option value="all">${tr("All clients")}</option>` : "") +
     cs.map(c=>`<option value="${c.id}" ${c.id===state.clientId?"selected":""}>${esc(c.name)}</option>`).join("");
 }
 function go(v){ state.view = v; render(); window.scrollTo({top:0, behavior:"instant"}); }
@@ -1596,11 +1810,33 @@ function signOut(){
   $("#app").hidden = true; $("#auth").hidden = false;
   renderAuth();
 }
+const AUTH_FR = {
+  u1:{title:"Associée · Boreal Comptabilité", blurb:"Accès complet à chaque client, déclaration et écriture."},
+  u2:{title:"Propriétaire · Halberd & Vine Studio", blurb:"Ne voit que ses propres livres, sans pouvoir les modifier."}
+};
 function renderAuth(){
-  $("#whoList").innerHTML = USERS.map(u=>`<button class="who" onclick="signIn('${u.id}')">
-    <span class="avatar ${u.role==="accountant"?"acct":"clnt"}">${u.initials}</span>
-    <span><b>${esc(u.name)}</b><small>${esc(u.title)}</small><small style="color:var(--faint);margin-top:4px">${esc(u.blurb)}</small></span>
-    <span class="arrow">→</span></button>`).join("");
+  document.documentElement.lang = LANG;
+  $("#whoList").innerHTML = USERS.map(u=>{
+    const fr = LANG==="fr" ? AUTH_FR[u.id] : null;
+    return `<button class="who" onclick="signIn('${u.id}')">
+      <span class="avatar ${u.role==="accountant"?"acct":"clnt"}">${u.initials}</span>
+      <span><b>${esc(u.name)}</b><small>${esc(fr?fr.title:u.title)}</small><small style="color:var(--faint);margin-top:4px">${esc(fr?fr.blurb:u.blurb)}</small></span>
+      <span class="arrow">→</span></button>`;}).join("");
+  const fr = LANG==="fr";
+  $("#authEyebrow").textContent = tr("Canadian small business");
+  $("#authHead").textContent    = tr("The books, the filings, and the reason behind every number.");
+  $("#authP1").textContent = fr ? "Boreal tient le grand livre et calcule la TPS/TVH, les retenues à la source, les estimations T1 et T2 et la déduction pour amortissement selon les taux courants de l'ARC."
+    : "Boreal keeps the ledger, computes GST/HST, payroll source deductions, T1 and T2 estimates and capital cost allowance on current CRA rates.";
+  $("#authP2").textContent = fr ? "Chaque chiffre s'ouvre en ruban de calcul : le client voit l'arithmétique au lieu de la croire."
+    : "Every figure opens into a computation tape, so a client can see the arithmetic instead of trusting it.";
+  $("#authPick").textContent = tr("Choose how to sign in");
+  $("#authSub").textContent  = tr("Two roles, two different views of the same books.");
+  $("#authNote").textContent = fr ? "La démo saute les mots de passe. Les permissions sont appliquées à chaque écran et à chaque action, pas seulement au menu."
+    : "The demo skips passwords. Permissions are enforced on every screen and every action, not just on the menu.";
+  $("#authFoot").textContent = fr ? "Version de démonstration · taux 2025 · aucune donnée client réelle"
+    : "Demo build · 2025 tax year rates · no real client data";
+  $$("#authLang button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lang===LANG)));
+  $(".auth .brand small").textContent = tr("Accounting works");
 }
 
 function render(){
@@ -1609,7 +1845,8 @@ function render(){
   if(!mayView(state.view) && state.view!=="locked") state.view = "locked";
   if(!can("seeAllClients")) state.clientId = session.clientId;
   const [crumb,title] = TITLES[state.view];
-  $("#crumb").textContent = crumb; $("#title").textContent = title;
+  $("#crumb").textContent = tr(crumb); $("#title").textContent = tr(title);
+  paintChrome();
   $$(".nav").forEach(b=>b.setAttribute("aria-current", String(b.dataset.view===state.view)));
   $("#view").innerHTML = VIEWS[state.view]();
   if(state.view==="tax") renderTaxCalc();
@@ -1618,6 +1855,12 @@ function render(){
   if(state.view==="invoice"){ renderInvoiceInputs(); renderInvoice(); }
   location.hash = state.view;
 }
+/* Marks carry data-pick; one delegated listener drives the whole page. */
+document.addEventListener("click", e => {
+  const m = e.target.closest?.("[data-pick]");
+  if(m) pick(m.dataset.pick);
+});
+
 /* One tooltip for every chart: marks carry data-tip, the document delegates. */
 document.addEventListener("mousemove", e => {
   const mark = e.target.closest?.("[data-tip]"), el = $("#chartTip");

@@ -12,6 +12,14 @@ Then open http://localhost:8777/index.html — or just double-click the file.
 
 Demo data seeds into `localStorage` on first load and is editable in the UI. Clear site data to reset.
 
+## Bilingual
+
+EN/FR toggle in the header and on the sign-in screen, persisted between visits. French covers the navigation, headings, tables, categories, buttons and the tax vocabulary (TPS/TVH, RPC, AE, DPA, revenu imposable). Amounts follow the locale: `$1,369,533.00` in English, `1 369 533,00 $` in French, and month names switch with it.
+
+## Clicking the charts
+
+Click any bar, any point on the trend line, or any expense category, and the whole page focuses on that slice: tiles, the tax tape and the transaction list all recompute, the other months dim, and a chip bar shows what is filtered. Month and category stack, so "June + Materials" is one click each. "Show the full period" clears it.
+
 ## Two roles
 
 Sign-in offers two accounts. Permissions are enforced in the data layer, so a restricted screen reached by URL still returns nothing.
