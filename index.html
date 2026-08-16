@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boreal - Canadian accounting workspace</title>
+<title>Boreal — Canadian accounting workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   BOREAL - DESIGN SYSTEM
+   BOREAL — DESIGN SYSTEM
    Metaphor: reconciliation. Figures settle onto a rule, the tape
    prints line by line, columns align to a baseline. The page is a
    ruled sheet, not a tray of cards: hairlines and whitespace group
    things, so the numbers are the only thing with weight.
 
-   Token names are the contract - inline styles in the view layer
+   Token names are the contract — inline styles in the view layer
    reference --brass/--jade/--maple/--s-* directly. The two themes
    swap values only; no rule below is theme-specific.
    ============================================================ */
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
   --display:'Schibsted Grotesk',system-ui,sans-serif;
   --body:'IBM Plex Sans',system-ui,sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,monospace;
@@ -29,50 +29,54 @@
      are pills, and rules, which are sharp. */
   --radius:6px; --r-sm:4px; --r-pill:999px;
   --gap:20px;
-  --ease-enter:cubic-bezier(.22,1,.36,1);   /* arriving - decelerates */
-  --ease-hover:cubic-bezier(.4,0,.2,1);     /* responding - snaps */
+  --ease-enter:cubic-bezier(.22,1,.36,1);   /* arriving — decelerates */
+  --ease-hover:cubic-bezier(.4,0,.2,1);     /* responding — snaps */
 
-  /* Light is the default: financial documents are light, and this is
-     a tool people read for eight hours and then print. */
-  --bg:#F6F7F8; --surface:#FFFFFF; --raised:#EDEFF1; --sunk:#FFFFFF;
-  --line:#DEE2E6; --line-soft:#E9ECEF;
-  --text:#12161B; --muted:#596270; --faint:#737B87;
-  --brass:#15507F;            /* the one accent: interactive, focus, tax */
+  /* Ink & Champagne: warm paper, deep ink and one restrained metallic
+     accent. Financial states keep their own semantic colours. */
+  --bg:#F7F4EE; --surface:#FFFCF7; --raised:#F0EBE2; --sunk:#FBF8F2;
+  --line:#DED6C8; --line-soft:#ECE6DC; --control-line:#858E9D;
+  --text:#172033; --muted:#566174; --faint:#647083;
+  --brass:#765517;            /* antique gold: interactive, focus, tax */
   --on-accent:#FFFFFF;
-  --accent-soft:#15507F14;
-  --jade:#0F7355; --maple:#A8382F; --warn:#8A5B0F;
-  --shadow:0 1px 2px #12161b0f, 0 8px 24px #12161b0a;
+  --accent-soft:#76551714;
+  --jade:#216D5C; --maple:#AF3F4B; --warn:#845716;
+  --shadow:0 1px 2px #1720330f, 0 12px 30px #1720330a;
 
-  /* Chart marks are stepped for the surface behind them and validated
-     for colour-vision deficiency: the worst adjacent pair stays above
-     ΔE 17 deutan. UI tokens above run brighter because text needs it. */
-  --s-income:#1B6E59; --s-payroll:#4557A0; --s-expense:#A9524A; --s-grid:#E6E9EC;
+  /* Chart marks separate income, payroll and expenses by both hue and
+     lightness; every value remains available as text on hover or focus. */
+  --s-income:#286B5B; --s-payroll:#485D9B; --s-expense:#AD4651; --s-grid:#E5DED3;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1216; --surface:#161A20; --raised:#1F242C; --sunk:#0A0D10;
-    --line:#282E36; --line-soft:#20252C;
-    --text:#E6E9ED; --muted:#98A1AD; --faint:#79828F;
-    --brass:#7DB2E6; --on-accent:#0F1216; --accent-soft:#7DB2E622;
-    --jade:#46B08D; --maple:#DE6F67; --warn:#D6A544;
-    --shadow:0 1px 2px #0006, 0 12px 32px #0008;
-    --s-income:#3FA987; --s-payroll:#7E8CE0; --s-expense:#D4736B; --s-grid:#242B33;
+    color-scheme:dark;
+    --bg:#0D1421; --surface:#141E2D; --raised:#1B2940; --sunk:#080E18;
+    --line:#2A3952; --line-soft:#202E45; --control-line:#61708A;
+    --text:#F5F0E6; --muted:#B7C0D0; --faint:#909BAF;
+    --brass:#E1BD74; --on-accent:#171208; --accent-soft:#E1BD7424;
+    --jade:#62C3AD; --maple:#F08D94; --warn:#E6BA68;
+    --shadow:0 1px 2px #0008, 0 16px 40px #000a;
+    --s-income:#5DB7A2; --s-payroll:#9CB4FF; --s-expense:#EF9196; --s-grid:#2A3952;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1216; --surface:#161A20; --raised:#1F242C; --sunk:#0A0D10;
-  --line:#282E36; --line-soft:#20252C;
-  --text:#E6E9ED; --muted:#98A1AD; --faint:#79828F;
-  --brass:#7DB2E6; --on-accent:#0F1216; --accent-soft:#7DB2E622;
-  --jade:#46B08D; --maple:#DE6F67; --warn:#D6A544;
-  --shadow:0 1px 2px #0006, 0 12px 32px #0008;
-  --s-income:#3FA987; --s-payroll:#7E8CE0; --s-expense:#D4736B; --s-grid:#242B33;
+  color-scheme:dark;
+  --bg:#0D1421; --surface:#141E2D; --raised:#1B2940; --sunk:#080E18;
+  --line:#2A3952; --line-soft:#202E45; --control-line:#61708A;
+  --text:#F5F0E6; --muted:#B7C0D0; --faint:#909BAF;
+  --brass:#E1BD74; --on-accent:#171208; --accent-soft:#E1BD7424;
+  --jade:#62C3AD; --maple:#F08D94; --warn:#E6BA68;
+  --shadow:0 1px 2px #0008, 0 16px 40px #000a;
+  --s-income:#5DB7A2; --s-payroll:#9CB4FF; --s-expense:#EF9196; --s-grid:#2A3952;
 }
 
 *{box-sizing:border-box}
 [hidden]{display:none !important}  /* author display rules otherwise beat the attribute */
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:13.5px;line-height:1.55;
+body{background-color:var(--bg);background-image:
+  radial-gradient(circle at 88% -12%,color-mix(in srgb,var(--brass) 8%,transparent),transparent 32rem),
+  linear-gradient(180deg,color-mix(in srgb,var(--surface) 28%,transparent),transparent 16rem);
+  color:var(--text);font-family:var(--body);font-size:13.5px;line-height:1.55;
   -webkit-font-smoothing:antialiased;font-feature-settings:"cv05","ss01"}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -83,11 +87,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---- shell ------------------------------------------------------- */
 .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-.rail{background:var(--surface);border-right:1px solid var(--line);padding:24px 14px;
-  position:sticky;top:0;height:100vh;overflow:auto}
+.rail{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 95%,var(--brass)),var(--surface) 42%);
+  border-right:1px solid var(--line);padding:24px 14px;position:sticky;top:0;height:100vh;overflow:auto;
+  box-shadow:14px 0 40px color-mix(in srgb,var(--text) 4%,transparent)}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
-.mark{width:30px;height:30px;border-radius:var(--radius);background:var(--brass);color:var(--on-accent);
-  display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;flex:0 0 auto}
+.mark{width:30px;height:30px;border-radius:var(--radius);background:var(--brass);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--brass) 92%,#fff),var(--brass));color:var(--on-accent);
+  display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;flex:0 0 auto;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 24%,transparent),0 7px 18px color-mix(in srgb,var(--brass) 18%,transparent)}
 .brand h1{font-family:var(--display);font-size:16.5px;font-weight:700;margin:0;letter-spacing:-.015em}
 .brand small{display:block;color:var(--faint);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;margin-top:1px}
 .navgroup{margin-bottom:20px}
@@ -101,10 +108,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav .ico{width:15px;text-align:center;opacity:.75;font-size:12px}
 .nav[aria-current="true"] .ico{opacity:1}
 
-main{padding:0 clamp(18px,2.4vw,34px) 64px;max-width:1420px}
+main{padding:0 clamp(18px,2.4vw,34px) 64px;max-width:1420px;min-width:0;width:100%}
 .topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;
   padding:20px 0 16px;border-bottom:1px solid var(--line);margin-bottom:24px;
-  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px)}
+  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:blur(18px) saturate(1.12);box-shadow:0 12px 28px color-mix(in srgb,var(--text) 3%,transparent)}
 .topbar h2{font-family:var(--display);font-size:27px;font-weight:700;margin:3px 0 0;letter-spacing:-.025em}
 .eyebrow{font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--faint)}
 /* One control height across the whole bar, so the row reads as a single
@@ -116,14 +124,19 @@ main{padding:0 clamp(18px,2.4vw,34px) 64px;max-width:1420px}
 .btn.sm{padding:0 13px;font-size:12px;display:inline-flex;align-items:center}
 
 /* ---- form controls ----------------------------------------------- */
-select,input,textarea{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:7px 10px;transition:border-color .15s var(--ease-hover)}
+select,input,textarea{background:var(--surface);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 96%,#fff),var(--surface));
+  border:1px solid var(--control-line);border-radius:var(--radius);padding:7px 10px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),0 1px 2px color-mix(in srgb,var(--text) 4%,transparent);
+  transition:border-color .15s var(--ease-hover)}
 select:hover,input:hover,textarea:hover{border-color:var(--muted)}
 input[type=number],input[type=date]{font-family:var(--mono)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
 label.f>span{letter-spacing:.05em}
-.btn{background:var(--brass);color:var(--on-accent);border:0;border-radius:var(--radius);padding:9px 16px;
+.btn{background:var(--brass);background:linear-gradient(135deg,color-mix(in srgb,var(--brass) 92%,#fff),var(--brass));
+  color:var(--on-accent);border:0;border-radius:var(--radius);padding:9px 16px;
   font-weight:600;font-size:13px;cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 24%,transparent),0 6px 18px color-mix(in srgb,var(--brass) 16%,transparent);
   transition:filter .15s var(--ease-hover),transform .12s var(--ease-hover)}
 .btn:hover{filter:brightness(1.1)}
 .btn:active{transform:translateY(1px)}
@@ -132,7 +145,7 @@ label.f>span{letter-spacing:.05em}
   background:linear-gradient(120deg,transparent,#ffffff59,transparent);transform:skewX(-20deg);
   transition:left .55s var(--ease-hover)}
 .btn:not(.ghost):hover::after{left:130%}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.ghost{background:transparent;border:1px solid var(--control-line);color:var(--text);box-shadow:none}
 .btn.ghost:hover{background:var(--raised);filter:none}
 
 /* ---- the ruled sheet: panels are rules and space, not boxes ------- */
@@ -219,19 +232,33 @@ td .fig,.t-row .fig{font-size:12px}
 .chart rect.dmark{animation:grow .5s var(--ease-enter) both}
 .chart polyline.trace{stroke-dasharray:var(--len);animation:draw .9s ease-out .1s both}
 .chart .lyr{animation:fade .5s ease .5s both}
+.spark polyline.trace{stroke-dasharray:var(--len);animation:draw .7s ease-out .12s both}
+.spark .spark-end{animation:fade .25s ease .55s both}
 @media (prefers-reduced-motion:reduce){
   #view .card,.chart rect.dmark,.chart polyline.trace,.chart .lyr,.rank .r-fill,
-  .kpi .val,.meter>i,.t-row,.toast,.who,.auth .pitch h2 .w{animation:none;opacity:1;transform:none;filter:none}
-  .chart polyline.trace{stroke-dasharray:none}
+  .spark polyline.trace,.spark .spark-end,.kpi .val,.meter>i,.t-row,.toast,.who,.auth .pitch h2 .w{
+    animation:none;opacity:1;transform:none;filter:none}
+  .chart polyline.trace,.spark polyline.trace{stroke-dasharray:none}
   .btn::after,.auth .pitch::before{display:none}
 }
 
 #chartTip{position:fixed;pointer-events:none;z-index:70;background:var(--text);color:var(--bg);
   border-radius:var(--radius);padding:8px 12px;font-size:11.5px;box-shadow:var(--shadow);
-  opacity:0;transition:opacity .1s}
+  border:1px solid color-mix(in srgb,var(--bg) 18%,transparent);opacity:0;transform:translateY(4px);
+  transition:opacity .12s var(--ease-hover),transform .12s var(--ease-hover)}
+#chartTip.on{opacity:1;transform:none}
 #chartTip b{font-family:var(--mono);font-weight:600}
-.chart rect.dmark,.chart circle.dmark{transition:opacity .12s}
-.chart:hover rect.dmark:not(:hover){opacity:.5}
+.chart rect.dmark,.chart circle.hit,.spark circle.hit{
+  transition:opacity .14s var(--ease-hover),transform .14s var(--ease-hover),filter .14s var(--ease-hover)}
+.chart:hover rect.dmark:not(:hover){opacity:.44}
+.chart rect.dmark:hover,.chart rect.dmark:focus-visible{filter:brightness(1.12) saturate(1.08);transform:scaleY(1.025)}
+.chart circle.hit,.spark circle.hit{cursor:crosshair;pointer-events:all}
+.chart circle.hit:hover,.chart circle.hit:focus-visible,.spark circle.hit:hover,.spark circle.hit:focus-visible{
+  fill:var(--surface);stroke:var(--point,var(--s-income));stroke-width:2}
+@media (prefers-reduced-motion:reduce){
+  #chartTip,.chart rect.dmark,.chart circle.hit,.spark circle.hit{transition:none}
+  .chart rect.dmark:hover,.chart rect.dmark:focus-visible{transform:none}
+}
 .dot{width:8px;height:8px;border-radius:2px;display:inline-block}
 
 /* ---- the tape: the signature element, and the reason to trust it -- */
@@ -278,13 +305,16 @@ td.r,th.r{text-align:right}
 
 /* ---- charts ------------------------------------------------------ */
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart-scroll{min-width:0}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}
 .legend span{display:flex;align-items:center;gap:7px}
 
 /* ---- blocks ------------------------------------------------------ */
 .formrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.invoice-item{grid-template-columns:minmax(0,2fr) 70px 100px 42px;margin-bottom:8px}
 .stack{display:flex;flex-direction:column;gap:10px}
-.notice{padding:10px 13px;background:var(--raised);border-radius:var(--radius);font-size:12px;color:var(--muted)}
+.notice{padding:10px 13px;background:color-mix(in srgb,var(--raised) 72%,var(--surface));
+  border:1px solid var(--line-soft);border-radius:var(--radius);font-size:12px;color:var(--muted)}
 .notice b{color:var(--text)}
 footer{color:var(--faint);font-size:11px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px;max-width:100ch}
 .check{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
@@ -327,7 +357,9 @@ footer{color:var(--faint);font-size:11px;margin-top:40px;border-top:1px solid va
   gap:14px;width:100%;max-width:540px;margin:0 auto}
 .auth .pick>h3{font-family:var(--display);font-size:19px;font-weight:700;margin:0;letter-spacing:-.015em}
 .who{display:flex;gap:15px;align-items:center;width:100%;text-align:left;padding:17px;
-  border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);cursor:pointer;
+  border:1px solid var(--control-line);background:var(--surface);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 96%,#fff),var(--surface));
+  border-radius:var(--radius);cursor:pointer;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent);
   margin-bottom:11px;animation:riseWord .45s var(--ease-enter) both;animation-delay:calc(var(--i,0) * 80ms);
   opacity:0;transform:translateY(16px);
   transition:border-color .18s var(--ease-hover),transform .18s var(--ease-hover),box-shadow .18s var(--ease-hover)}
@@ -341,14 +373,16 @@ footer{color:var(--faint);font-size:11px;margin-top:40px;border-top:1px solid va
 .avatar.sm{width:27px;height:27px;font-size:10.5px;border-radius:var(--r-sm)}
 .avatar.acct{background:var(--brass);color:var(--on-accent)}
 .avatar.clnt{background:var(--jade);color:var(--bg)}
-.userchip{display:flex;align-items:center;gap:8px;padding:0 11px 0 4px;border:1px solid var(--line);
-  border-radius:var(--radius);background:var(--surface)}
+.userchip{display:flex;align-items:center;gap:8px;padding:0 11px 0 4px;border:1px solid var(--control-line);
+  border-radius:var(--radius);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 96%,#fff),var(--surface));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent)}
 .userchip .avatar.sm{width:24px;height:24px;font-size:10px}
 .userchip .meta{line-height:1.15}
 .userchip .meta b{font-size:12px;display:block;white-space:nowrap}
 .userchip .meta small{font-size:9px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
-.langtog{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-  background:var(--surface)}
+.langtog{display:inline-flex;border:1px solid var(--control-line);border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 96%,#fff),var(--surface));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent)}
 .langtog button{background:none;border:0;padding:0 12px;color:var(--muted);cursor:pointer;font-size:11px;
   font-weight:600;letter-spacing:.06em;display:grid;place-items:center;
   transition:background .15s var(--ease-hover),color .15s var(--ease-hover)}
@@ -360,7 +394,7 @@ footer{color:var(--faint);font-size:11px;margin-top:40px;border-top:1px solid va
 .linkbtn:hover{color:var(--text)}
 .locked{text-align:center;padding:64px 20px;border-top:0}
 .locked .avatar{margin:0 auto 18px}
-.rowbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--r-sm);
+.rowbtn{background:none;border:1px solid var(--control-line);color:var(--muted);border-radius:var(--r-sm);
   padding:2px 9px;font-size:10.5px;cursor:pointer;transition:border-color .15s,color .15s}
 .rowbtn:hover{border-color:var(--brass);color:var(--brass)}
 .rowbtn.danger:hover{border-color:var(--maple);color:var(--maple)}
@@ -372,7 +406,7 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
 #toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:9px;z-index:60}
 .toast{background:var(--text);color:var(--bg);border-radius:var(--radius);padding:11px 15px;font-size:12.5px;
   box-shadow:var(--shadow);animation:toastin .22s var(--ease-enter) both;max-width:340px}
-.toast.warn{background:var(--maple);color:#fff}
+.toast.warn{background:var(--maple);color:var(--on-accent)}
 .spark{margin-top:12px;display:block;width:100%;height:26px}
 
 /* ---- responsive: high-density columns collapse to one ------------- */
@@ -380,21 +414,59 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
   .auth{grid-template-columns:1fr}
   .auth .pitch{border-right:0;border-bottom:1px solid var(--line)}
   .authstats{gap:0 26px}
+  table{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+    overscroll-behavior-inline:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .invoice-item{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+  .invoice-item label:first-child{grid-column:1/-1}
+  .invoice-item label:last-child .btn{width:44px;min-height:44px;padding:0}
 }
 @media (max-width:1080px){
   .app{grid-template-columns:1fr}
-  .rail{position:static;height:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
-    border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}
-  .brand{margin:0 18px 0 0} .navgroup{margin:0;display:flex;gap:4px}
+  .rail{position:static;height:auto;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;
+    border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;
+    box-shadow:0 12px 32px color-mix(in srgb,var(--text) 4%,transparent)}
+  .brand{margin:0 12px 0 0;flex:0 0 auto} .navgroup{margin:0;display:flex;gap:4px;flex:0 0 auto}
   .navgroup>span{display:none}
+  .nav{width:auto;min-height:44px;white-space:nowrap;padding:8px 10px}
   .g4,.g3,.g2{grid-template-columns:1fr 1fr} .span2{grid-column:span 2}
   main{padding:0 16px 48px}
   .focusnums{margin-left:0;width:100%}
 }
 @media (max-width:640px){
+  :root{--gap:16px}
   .g4,.g3,.g2{grid-template-columns:1fr} .span2{grid-column:span 1}
-  .topbar{position:static}
-  .controls{width:100%}
+  .topbar{position:static;padding-top:16px}
+  .topbar h2{font-size:24px}
+  .controls{--h:44px;width:100%;gap:8px}
+  #clientField{display:flex;flex:1 1 150px;min-width:0}
+  #clientField select{width:100%;min-width:0}
+  .controls>select{flex:1 1 110px;min-width:0}
+  .controls .sep{display:none}
+  .userchip{padding-right:4px}
+  .userchip .meta{display:none}
+  .btn{min-height:44px}
+  .rowbtn{min-height:36px}
+  .formrow input,.formrow select,.formrow textarea{min-height:44px;min-width:0;width:100%}
+  .chart-scroll{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .chart-scroll .chart{min-width:620px}
+  .rank .r-row[data-pick]{min-height:44px}
+  .tape{padding:16px 14px}
+  #toasts{left:12px;right:12px;bottom:12px}
+  .toast{max-width:none}
+}
+@media (max-width:480px){
+  .auth .pitch,.auth .pick{padding:26px 20px}
+  .authstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .authstats>div{min-width:0}
+  .livetape{display:none}
+  .who{padding:14px;gap:12px}
+  .who>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .t-row{align-items:flex-start;gap:10px}
+  .t-row .l{min-width:0;overflow-wrap:anywhere}
+  .t-row .v{flex:0 0 auto;font-size:11px}
+  .mlegend,.check{flex-wrap:wrap;align-items:flex-start}
 }
 
 /* ---- print: this is a document, so make it one -------------------- */
@@ -402,15 +474,19 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
   /* Print is deterministic: it restates every themed token, so a page
      printed out of dark mode lands on paper identically to a light one. */
   :root,:root[data-theme="dark"]{
+    color-scheme:light;
     --bg:#fff;--surface:#fff;--sunk:#fff;--raised:#f4f4f2;--text:#000;--muted:#333;--faint:#555;
-    --line:#bbb;--line-soft:#ddd;--brass:#000;--on-accent:#fff;--accent-soft:#00000010;--shadow:none;
+    --line:#bbb;--line-soft:#ddd;--control-line:#777;--brass:#000;--on-accent:#fff;--accent-soft:#00000010;--shadow:none;
     --jade:#0F7355;--maple:#A8382F;--warn:#7A5210;
     --s-income:#1B6E59;--s-payroll:#4557A0;--s-expense:#A9524A;--s-grid:#DDD}
-  .rail,.controls,.btn,.rowbtn,.filters,#toasts,footer .brass{display:none}
+  .rail,.controls,.btn,.rowbtn,.filters,#toasts,#chartTip,footer .brass{display:none}
   .app{grid-template-columns:1fr}
   .card{break-inside:avoid;animation:none}
   .tape{box-shadow:none;background-image:none}
-  .topbar{position:static;backdrop-filter:none}
+  table{display:table;overflow:visible;white-space:normal}
+  .chart-scroll{overflow:visible}.chart-scroll .chart{min-width:0}
+  body{background-image:none}
+  .topbar{position:static;backdrop-filter:none;box-shadow:none}
 }
 </style>
 </head>
@@ -503,7 +579,7 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
 
 <script>
 /* ============================================================
-   1. RATE TABLES - 2025 tax year. One place to update annually.
+   1. RATE TABLES — 2025 tax year. One place to update annually.
    ============================================================ */
 const RATES = {
   year: 2025,
@@ -550,7 +626,7 @@ const RATES = {
     {cls:"50", rate:.55,  desc:"Computer hardware and system software"},
     {cls:"53", rate:.50,  desc:"Manufacturing and processing machinery"}
   ],
-  mealsDeductible: .50   // ITA 67.1 - meals and entertainment limited to 50%
+  mealsDeductible: .50   // ITA 67.1 — meals and entertainment limited to 50%
 };
 
 /* ============================================================
@@ -626,8 +702,8 @@ const FR = {
   // provinces
   "Ontario":"Ontario","British Columbia":"Colombie-Britannique","Alberta":"Alberta","Quebec":"Québec","Nova Scotia":"Nouvelle-Écosse",
   // tape titles
-  "Computation tape":"Ruban de calcul","T1 - personal":"T1 - particulier","T1 estimate":"Estimation T1","T2 estimate":"Estimation T2",
-  "T2 - active business income":"T2 - revenu d'entreprise exploitée activement","Form GST34":"Formulaire GST34",
+  "Computation tape":"Ruban de calcul","T1 — personal":"T1 — particulier","T1 estimate":"Estimation T1","T2 estimate":"Estimation T2",
+  "T2 — active business income":"T2 — revenu d'entreprise exploitée activement","Form GST34":"Formulaire GST34",
   "Election comparison":"Comparaison des méthodes","T4127 annualized method":"Méthode annualisée T4127","Paycheque":"Paie",
   "CCA claim":"Demande de DPA","Practice roll-up":"Cumul du cabinet","T2125 reconciliation":"Rapprochement T2125",
   "Client":"Client","Language":"Langue","Other":"Autres","categories":"catégories","Latest invoice":"Dernière facture","Remittance to CRA":"Versement à l'ARC","T2 corporate":"T2 société","T1 self-employed":"T1 travailleur autonome","net income":"revenu net",
@@ -672,7 +748,7 @@ function paintTheme(){
 const $  = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const r2 = n => Math.round((n+Number.EPSILON)*100)/100;
-/* fr-CA writes 1 234,56 $ - symbol trailing, comma decimal, thin space groups. */
+/* fr-CA writes 1 234,56 $ — symbol trailing, comma decimal, thin space groups. */
 const amount = (n,d) => Math.abs(n).toLocaleString(locale(), {minimumFractionDigits:d, maximumFractionDigits:d});
 const money  = n => (n<0?"-":"") + (LANG==="fr" ? amount(r2(n),2)+" $" : "$"+amount(r2(n),2));
 const money0 = n => (n<0?"-":"") + (LANG==="fr" ? amount(Math.round(n),0)+" $" : "$"+amount(Math.round(n),0));
@@ -692,7 +768,7 @@ const num = id => parseFloat($("#"+id).value)||0;
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ============================================================
-   3. TAX ENGINE - every function returns its own tape lines
+   3. TAX ENGINE — every function returns its own tape lines
    ============================================================ */
 function bracketTax(income, brackets){
   let tax=0, lower=0, lines=[], marginal=0;
@@ -714,8 +790,8 @@ function cppEmployee(pensionable){
   return {
     pensionable: r2(base),
     contribution: r2(base*c.rate + cpp2),   // 5.95% + CPP2 4%
-    creditPart:   r2(base*c.baseRate),      // 4.95% base - non-refundable credit
-    deductPart:   r2(base*c.enhRate + cpp2) // enhanced 1% + CPP2 - deduction from income
+    creditPart:   r2(base*c.baseRate),      // 4.95% base — non-refundable credit
+    deductPart:   r2(base*c.enhRate + cpp2) // enhanced 1% + CPP2 — deduction from income
   };
 }
 function cppSelfEmployed(netBusiness){
@@ -745,7 +821,7 @@ function ontarioHealthPremium(taxable){
   return 750;
 }
 
-/* Personal tax (T1) - employment and/or self-employment income */
+/* Personal tax (T1) — employment and/or self-employment income */
 function computeT1(a){
   const P = RATES.prov[a.prov] || RATES.prov.ON, F = RATES.fed, T = [];
   const employment = a.employment||0, business = a.business||0, other = a.other||0;
@@ -772,7 +848,7 @@ function computeT1(a){
 
   // Federal
   const fed = bracketTax(taxable, F.brackets);
-  T.push({k:"head", l:`Federal tax - ${RATES.year}`, v:null});
+  T.push({k:"head", l:`Federal tax — ${RATES.year}`, v:null});
   fed.lines.forEach(x=>T.push(x));
   T.push({k:"sub", l:"Federal tax on taxable income", v:fed.tax});
 
@@ -822,7 +898,7 @@ function computeT1(a){
   // Payroll levies actually withheld / owed
   T.push({k:"head", l:"Contributions", v:null});
   if(cppEmp) T.push({l:"CPP contributions (employee)", em:`5.95% to ${money0(RATES.cpp.ympe)} + 4% CPP2`, v:cppEmp.contribution});
-  if(cppSe)  T.push({l:"CPP contributions (self-employed)", em:"both halves - 11.9%", v:cppSe.total});
+  if(cppSe)  T.push({l:"CPP contributions (self-employed)", em:"both halves — 11.9%", v:cppSe.total});
   if(ei)     T.push({l:"EI premiums", em:`1.64% to ${money0(RATES.ei.mie)}`, v:ei.premium});
 
   const contributions = (cppEmp?cppEmp.contribution:0) + (cppSe?cppSe.total:0) + (ei?ei.premium:0);
@@ -839,13 +915,13 @@ function computeT1(a){
   }
   const instalments = incomeTax > RATES.fed.instalmentThreshold ? r2(incomeTax/4) : 0;
   if(instalments && !a._inner)
-    T.push({k:"note", l:`Net tax owing over ${money0(RATES.fed.instalmentThreshold)} - quarterly instalments of ${money(instalments)} due Mar 15, Jun 15, Sep 15, Dec 15.`});
+    T.push({k:"note", l:`Net tax owing over ${money0(RATES.fed.instalmentThreshold)} — quarterly instalments of ${money(instalments)} due Mar 15, Jun 15, Sep 15, Dec 15.`});
 
   return {tape:T, taxable, incomeTax, contributions, totalDue, marginal, instalments,
           afterTax:r2(totalIncome-totalDue), avgRate: totalIncome? totalDue/totalIncome : 0};
 }
 
-/* Payroll - CRA annualized withholding method */
+/* Payroll — CRA annualized withholding method */
 function computePay({gross, periods, prov}){
   const annual = gross*periods, T=[];
   const cpp = cppEmployee(annual), ei = eiEmployee(annual);
@@ -866,8 +942,8 @@ function computePay({gross, periods, prov}){
   T.push({k:"total", l:"Total cost per period", v:r2(gross+erCpp+erEi)});
   T.push({k:"head", l:"Remittance to CRA", v:null});
   T.push({l:"Income tax", v:taxP});
-  T.push({l:"CPP - employee + employer", v:r2(cppP*2)});
-  T.push({l:"EI - employee + employer", v:r2(eiP+erEi)});
+  T.push({l:"CPP — employee + employer", v:r2(cppP*2)});
+  T.push({l:"EI — employee + employer", v:r2(eiP+erEi)});
   T.push({k:"grand", l:"Due by the 15th of the following month", v:r2(taxP + cppP*2 + eiP + erEi)});
   return {tape:T, gross, net, cppP, eiP, taxP, erCpp, erEi,
           cost:r2(gross+erCpp+erEi), remittance:r2(taxP+cppP*2+eiP+erEi), annual};
@@ -876,11 +952,11 @@ function computePay({gross, periods, prov}){
 /* GST/HST return */
 function computeGst({sales, collected, itcs, adjustments=0}){
   const netTax = r2(collected - itcs + adjustments), T=[];
-  T.push({l:"Line 101 - Sales and other revenue", em:"excluding tax", v:sales});
-  T.push({l:"Line 103 - GST/HST collected or collectible", v:collected});
-  T.push({l:"Line 106 - Input tax credits (ITCs)", em:"tax paid on eligible business purchases", v:-itcs});
-  if(adjustments) T.push({l:"Line 104/107 - Adjustments", v:adjustments});
-  T.push({k:"grand", l:netTax>=0?"Line 115 - Payment due":"Line 114 - Refund claimed", v:Math.abs(netTax)});
+  T.push({l:"Line 101 — Sales and other revenue", em:"excluding tax", v:sales});
+  T.push({l:"Line 103 — GST/HST collected or collectible", v:collected});
+  T.push({l:"Line 106 — Input tax credits (ITCs)", em:"tax paid on eligible business purchases", v:-itcs});
+  if(adjustments) T.push({l:"Line 104/107 — Adjustments", v:adjustments});
+  T.push({k:"grand", l:netTax>=0?"Line 115 — Payment due":"Line 114 — Refund claimed", v:Math.abs(netTax)});
   T.push({k:"note", l:"Net tax = tax collected − input tax credits. PST is a cost, not recoverable; QST is recoverable as an input tax refund for QST registrants."});
   return {tape:T, netTax};
 }
@@ -907,7 +983,7 @@ function computeT2({activeIncome, prov, associatedLimitUsed=0}){
   return {tape:T, total, effective: activeIncome? total/activeIncome : 0};
 }
 
-/* CCA - declining balance with the half-year rule */
+/* CCA — declining balance with the half-year rule */
 function computeCCA(rows){
   const T=[]; let totalCCA=0;
   rows.forEach(r=>{
@@ -921,7 +997,7 @@ function computeCCA(rows){
     T.push({l:`Class ${r.cls} @ ${pct(rate,0)}`, em:`UCC ${money(r.opening)} + additions ${money(r.additions)} − half-year ${money(halfAdj)} = base ${money(base)} · closing UCC ${money(closing)}`, v:cca});
   });
   T.push({k:"grand", l:"Total capital cost allowance", v:r2(totalCCA)});
-  T.push({k:"note", l:"Half-year rule applies to net additions. CCA is discretionary - claim any amount from zero up to the maximum."});
+  T.push({k:"note", l:"Half-year rule applies to net additions. CCA is discretionary — claim any amount from zero up to the maximum."});
   return {tape:T, total:r2(totalCCA)};
 }
 
@@ -937,7 +1013,7 @@ function salesTax(subtotal, prov){
 }
 
 /* ============================================================
-   4. DEMO DATA - seeded once into localStorage, editable in the UI
+   4. DEMO DATA — seeded once into localStorage, editable in the UI
    ============================================================ */
 const CATS = {
   "Sales":{type:"income", ded:1},
@@ -1022,11 +1098,11 @@ function seed(){
   }
   const invoices = [
     {id:"i1", clientId:"c1", no:"2026-0181", to:"Ferro Retail", prov:"ON", date:"2026-06-04", terms:"Net 30",
-     items:[{desc:"Packaging system - 6 SKUs", qty:1, rate:6100}], status:"paid"},
+     items:[{desc:"Packaging system — 6 SKUs", qty:1, rate:6100}], status:"paid"},
     {id:"i2", clientId:"c1", no:"2026-0182", to:"Aster Group", prov:"AB", date:"2026-07-18", terms:"Net 30",
      items:[{desc:"Campaign art direction", qty:22, rate:145}], status:"sent"},
     {id:"i3", clientId:"c2", no:"NF-2026-44", to:"Bowline Ltd.", prov:"BC", date:"2026-08-02", terms:"Net 15",
-     items:[{desc:"Fabrication - mezzanine rails", qty:1, rate:18400},{desc:"Site install", qty:3, rate:1250}], status:"draft"}
+     items:[{desc:"Fabrication — mezzanine rails", qty:1, rate:18400},{desc:"Site install", qty:3, rate:1250}], status:"draft"}
   ];
   return {clients, employees, tx, invoices, log:[
     {ts:"2026-08-14 16:02", user:"Priya Raman, CPA", role:"accountant", action:"Filed Q2 GST/HST return for Halberd & Vine Studio"},
@@ -1060,7 +1136,7 @@ let session = null;
 const role  = () => session ? PERMS[session.role] : PERMS.client;
 const can   = a => !!(session && role().can[a]);
 const mayView = v => !!session && role().views.includes(v);
-/* Actions call this before touching data. It is the single gate - hiding a
+/* Actions call this before touching data. It is the single gate — hiding a
    button is presentation, this is the rule. */
 function require(action, what){
   if(can(action)) return true;
@@ -1081,7 +1157,7 @@ const save = () => localStorage.setItem("boreal.v2", JSON.stringify(DB));
 const state = { view:"overview", clientId:"all", year:"2025", q:"", fCat:"all", fStatus:"all",
                 focusMonth:null, focusCat:null };
 
-/* Clicking any mark focuses the whole page on that slice - charts, tiles,
+/* Clicking any mark focuses the whole page on that slice — charts, tiles,
    tables and the tax tape all recompute from the same filter. */
 function pick(token){
   const [kind, val] = token.split(/:(.+)/);
@@ -1144,7 +1220,7 @@ function summarize(list){
     }
     if(t.status==="review") s.review++;
   });
-  // ITA 67.1 - half of meals is not deductible
+  // ITA 67.1 — half of meals is not deductible
   s.deductible = r2(s.expenses + s.payroll - s.meals*(1-RATES.mealsDeductible));
   s.netIncome = r2(s.revenue - s.deductible);
   s.bookProfit = r2(s.revenue - s.expenses - s.payroll);
@@ -1173,11 +1249,11 @@ function tapeHTML(rows, title="Computation tape", stagger=18, cap=400){
   }).join("");
   return `<div class="tape"><div class="t-head"><span>${esc(tr(title))}</span><span>${LANG==="fr"?`taux ${RATES.year}`:`${RATES.year} rates`}</span></div>${body}</div>`;
 }
-function kpi(label, value, foot, color, spark, d, sparkMonths){
+function kpi(label, value, foot, color, spark, d){
   return `<div class="card kpi">
     <div class="head"><span class="lbl">${esc(label)}</span>${d ? deltaChip(d.value, d.goodWhenUp) : ""}</div>
     <div class="val" style="${color?`color:${color}`:""}">${value}</div>
-    <div class="foot">${foot||""}</div>${spark && spark.length>1 ? sparkline(spark, color||"var(--muted)", sparkMonths) : ""}</div>`;
+    <div class="foot">${foot||""}</div>${spark && spark.length>1 ? sparkline(spark, color||"var(--muted)", label) : ""}</div>`;
 }
 function deltaChip(v, goodWhenUp=true){
   if(v===null || !isFinite(v)) return "";
@@ -1191,16 +1267,17 @@ function trend(months, pick){
   const now = sum(months.slice(-3)), was = sum(months.slice(-6,-3));
   return was ? (now-was)/Math.abs(was) : null;
 }
-function sparkline(vals, stroke, months){
+function sparkline(points, stroke, label){
+  const vals = points.map(([,value])=>value);
   const max = Math.max(...vals), min = Math.min(...vals), span = (max-min)||1, W=120, H=28;
   const x = i => (i/(vals.length-1))*W, y = v => H-3-((v-min)/span)*(H-8);
   const pts = vals.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
-  const label = i => months && months[i] ? monthLabel(months[i].m) : `#${i+1}`;
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="trend">
-    <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6" opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-    <circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${stroke}" vector-effect="non-scaling-stroke"/>
-    ${vals.map((v,i)=>`<circle class="hit" cx="${x(i)}" cy="${y(v)}" r="6" fill="transparent"${tip(label(i), v)}/>`).join("")}
-  </svg>`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+    <polyline class="trace" points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6" opacity=".68"
+      vector-effect="non-scaling-stroke" stroke-linejoin="round" style="--len:${Math.round(W*1.35)}"/>
+    <circle class="spark-end" cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${stroke}" vector-effect="non-scaling-stroke"/>
+    ${points.map(([period,value],i)=>`<circle class="hit" cx="${x(i)}" cy="${y(value)}" r="4.5" fill="transparent"
+      style="--point:${stroke}"${tip(`${label} · ${period}`, value)}/>`).join("")}</svg>`;
 }
 /* Month names follow the language: Jan / janv. */
 const monthLabel = key =>
@@ -1211,7 +1288,10 @@ function niceMax(v){
   const mag = Math.pow(10, Math.floor(Math.log10(v)));
   return Math.ceil(v/(mag/2))*(mag/2);
 }
-const tip = (label, value) => ` data-tip="${esc(label)}|${money(value)}"`;
+const tip = (label, value) => {
+  const safeLabel = esc(label), safeValue = esc(money(value));
+  return ` data-tip="${safeLabel}|${safeValue}" tabindex="0" aria-label="${safeLabel}: ${safeValue}"`;
+};
 
 function barChart(months, series){
   if(!months.length) return `<p class="faint">No transactions in this period.</p>`;
@@ -1220,23 +1300,24 @@ function barChart(months, series){
   const step = (W-pad.l-pad.r)/months.length;
   const gap = 2, bw = Math.min(13, (step-14-gap*(series.length-1))/series.length);
   const y = v => H-pad.b-(v/max)*(H-pad.t-pad.b);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly income, payroll and expenses">
+  return `<div class="chart-scroll"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly income, payroll and expenses">
     ${[0,.25,.5,.75,1].map(f=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(f*max)}" y2="${y(f*max)}" stroke="var(--s-grid)" stroke-width="1"/>
       <text x="${pad.l-10}" y="${y(f*max)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${f?money0(f*max):"0"}</text>`).join("")}
+    ${months.map((m,i)=>`<rect x="${pad.l+i*step}" y="${pad.t}" width="${step}" height="${H-pad.t-pad.b}" fill="transparent" data-pick="month:${m.m}"/>`).join("")}
     ${months.map((m,i)=>{
       const x0 = pad.l + i*step + (step - bw*series.length - gap*(series.length-1))/2;
       return series.map((s,j)=>{
         const h = Math.max(0,(m[s.key]/max)*(H-pad.t-pad.b)), x = x0 + j*(bw+gap);
         const dim = state.focusMonth && state.focusMonth!==m.m ? ' opacity=".35"' : "";
         return `<rect class="dmark" x="${x}" y="${y(m[s.key])}" width="${bw}" height="${h}" rx="4" fill="${s.color}"${dim}
-          style="animation-delay:${(i*3+j)*22}ms" data-pick="month:${m.m}"${tip(`${tr(s.label)} · ${monthLabel(m.m)}`, m[s.key])}/>`;
+          style="animation-delay:${(i*3+j)*22}ms" data-pick="month:${m.m}" role="button"
+          aria-pressed="${state.focusMonth===m.m}"${tip(`${tr(s.label)} · ${monthLabel(m.m)}`, m[s.key])}/>`;
       }).join("");
     }).join("")}
     <line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>
     ${months.map((m,i)=>`<text x="${pad.l+i*step+step/2}" y="${H-10}" text-anchor="middle" data-pick="month:${m.m}"
        fill="${state.focusMonth===m.m?"var(--brass)":"var(--muted)"}" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
-    ${months.map((m,i)=>`<rect x="${pad.l+i*step}" y="${pad.t}" width="${step}" height="${H-pad.t-pad.b}" fill="transparent" data-pick="month:${m.m}"/>`).join("")}
-  </svg>
+  </svg></div>
   <div class="legend">${series.map(s=>`<span><i class="dot" style="background:${s.color}"></i>${tr(s.label)}</span>`).join("")}</div>`;
 }
 
@@ -1249,7 +1330,7 @@ function lineChart(months){
   const y = v => H-pad.b - ((v-min)/span)*(H-pad.t-pad.b);
   const pts = vals.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
   const last = vals.length-1, best = vals.indexOf(Math.max(...vals));
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit by month">
+  return `<div class="chart-scroll"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit by month">
     <defs><linearGradient id="netfade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="var(--s-income)" stop-opacity=".28"/>
       <stop offset="100%" stop-color="var(--s-income)" stop-opacity="0"/></linearGradient></defs>
@@ -1264,11 +1345,12 @@ function lineChart(months){
         return i<0 ? "" : `<line x1="${x(i)}" x2="${x(i)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--brass)" stroke-dasharray="2 3"/>
           <circle cx="${x(i)}" cy="${y(vals[i])}" r="5" fill="var(--brass)" stroke="var(--bg)" stroke-width="2"/>`; })() : ""}
     </g>
-    ${vals.map((v,i)=>`<circle class="hit" cx="${x(i)}" cy="${y(v)}" r="9" fill="transparent" data-pick="month:${months[i].m}"${tip(monthLabel(months[i].m), v)}/>`).join("")}
+    ${vals.map((v,i)=>`<circle class="hit" cx="${x(i)}" cy="${y(v)}" r="9" fill="transparent" style="--point:var(--s-income)"
+      data-pick="month:${months[i].m}" role="button" aria-pressed="${state.focusMonth===months[i].m}"${tip(monthLabel(months[i].m), v)}/>`).join("")}
     <text x="${pad.l-10}" y="${y(max)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${money0(max)}</text>
     <text x="${pad.l-10}" y="${y(min)+3.5}" text-anchor="end" fill="var(--faint)" font-size="10" font-family="JetBrains Mono">${money0(min)}</text>
     ${months.map((m,i)=>`<text x="${x(i)}" y="${H-9}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${monthLabel(m.m)}</text>`).join("")}
-  </svg>`;
+  </svg></div>`;
 }
 
 /* Ranked bars, not a pie: eight categories in a donut is a legend-matching
@@ -1277,7 +1359,8 @@ function rankChart(entries, total){
   const max = Math.max(...entries.map(e=>e[1]), 1);
   return `<div class="rank">${entries.map(([name,v],i)=>{
     const pickable = !!CATS[name];   // the "Other" bucket is not a real category
-    return `<div class="r-row${pickable?"":" static"}${state.focusCat===name?" on":""}"${pickable?` data-pick="cat:${esc(name)}"`:""}>
+    const attrs = `${pickable?` data-pick="cat:${esc(name)}" role="button" aria-pressed="${state.focusCat===name}"`:""}${tip(tr(name),v)}`;
+    return `<div class="r-row${pickable?"":" static"}${state.focusCat===name?" on":""}"${attrs}>
       <span class="r-lab">${esc(tr(name))}</span>
       <span>${fig(v,{color:false,cents:false})} <span class="faint" style="font-size:11px">${pct(v/(total||1),0)}</span></span>
       <span class="r-track"><i class="r-fill" style="width:${(v/max*100).toFixed(1)}%;animation-delay:${i*45}ms"></i></span>
@@ -1336,11 +1419,11 @@ VIEWS.overview = () => {
   ${focusBar(sf)}
   <div class="grid g4" style="margin-bottom:14px">
     ${kpi(tr("Revenue"), fig(sf.revenue,{cents:false,color:false}), focused()? tr("focused slice") : `${s.months.length} ${tr("months · net of sales tax")}`, null,
-      s.months.map(m=>m.income), focused()?null:{value:trend(s.months,m=>m.income), goodWhenUp:true}, s.months)}
+      s.months.map(m=>[monthLabel(m.m),m.income]), focused()?null:{value:trend(s.months,m=>m.income), goodWhenUp:true})}
     ${kpi(tr("Operating expenses"), fig(sf.expenses+sf.payroll,{cents:false,color:false}), `${tr("incl. payroll")} ${money0(sf.payroll)}`, "var(--maple)",
-      s.months.map(m=>m.expenses+m.payroll), focused()?null:{value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false}, s.months)}
+      s.months.map(m=>[monthLabel(m.m),m.expenses+m.payroll]), focused()?null:{value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false})}
     ${kpi(tr("Net income"), fig(sf.bookProfit,{cents:false,color:false}), `${tr("margin")} ${pct(sf.revenue?sf.bookProfit/sf.revenue:0,1)}`, "var(--jade)",
-      s.months.map(m=>m.income-m.expenses-m.payroll), focused()?null:{value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true}, s.months)}
+      s.months.map(m=>[monthLabel(m.m),m.income-m.expenses-m.payroll]), focused()?null:{value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true})}
     ${kpi(tr("Estimated tax"), fig(estTax,{cents:false,color:false}), c ? (c.entity==="corp"?tr("T2 corporate, this year"):tr("T1 self-employed, this year")) : tr("sum of each client's own return"), "var(--brass)")}
   </div>
 
@@ -1364,7 +1447,7 @@ VIEWS.overview = () => {
       ${lineChart(s.months)}
       <div class="grid g3" style="margin-top:16px;gap:10px">
         <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Best month")}</div>
-          <div style="font-size:15px;margin-top:4px">${(()=>{const b=s.months.reduce((x,m)=>(m.income-m.expenses-m.payroll)>(x.income-x.expenses-x.payroll)?m:x,s.months[0]||{m:"-",income:0,expenses:0,payroll:0}); return `${monthLabel(b.m)||"-"} · ${fig(b.income-b.expenses-b.payroll,{cents:false})}`;})()}</div></div>
+          <div style="font-size:15px;margin-top:4px">${(()=>{const b=s.months.reduce((x,m)=>(m.income-m.expenses-m.payroll)>(x.income-x.expenses-x.payroll)?m:x,s.months[0]||{m:"—",income:0,expenses:0,payroll:0}); return `${monthLabel(b.m)||"—"} · ${fig(b.income-b.expenses-b.payroll,{cents:false})}`;})()}</div></div>
         <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Monthly average")}</div>
           <div style="font-size:15px;margin-top:4px">${fig(s.months.length?s.bookProfit/s.months.length:0,{cents:false})}</div></div>
         <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Months in the red")}</div>
@@ -1388,7 +1471,7 @@ VIEWS.overview = () => {
       <div class="grid g2" style="gap:10px">
         <div class="notice"><b>${s.review}</b> transaction${s.review===1?"":"s"} unmatched. ${can("edit")?"Open the ledger to categorize them.":"Your accountant is working through them."}</div>
         <div class="notice">GST/HST net tax this year: <b class="num">${money(s.gstNet)}</b>. Quarterly filers: next return due ${nextDate(8,30)}.</div>
-        <div class="notice">Next tax instalment: <b>${nextDate(8,15)}</b> - required once net tax owing passes ${money0(RATES.fed.instalmentThreshold)} two years running.</div>
+        <div class="notice">Next tax instalment: <b>${nextDate(8,15)}</b> — required once net tax owing passes ${money0(RATES.fed.instalmentThreshold)} two years running.</div>
         <div class="notice">Payroll source deductions remit by the 15th of the following month.</div>
       </div>
     </div>
@@ -1419,7 +1502,7 @@ const rowHTML = (t, actions) => `<tr>
       ? `<select class="inline" onchange="reclassify('${t.id}',this.value)" aria-label="Category for ${esc(t.vendor)}">${Object.keys(CATS).map(k=>`<option value="${esc(k)}" ${k===t.cat?"selected":""}>${esc(tr(k))}</option>`).join("")}</select>`
       : esc(tr(t.cat))}</td>
   <td class="r">${fig(t.net, {color: t.net<0 ? true : "pos"})}</td>
-  <td class="r muted">${t.tax?fig(Math.abs(t.tax),{color:false}):"-"}</td>
+  <td class="r muted">${t.tax?fig(Math.abs(t.tax),{color:false}):"—"}</td>
   <td class="r">${t.status==="matched"?`<span class="tag ok">${tr("matched")}</span>`:`<span class="tag bad">${tr("review")}</span>`}</td>
   ${actions && can("edit") ? `<td class="r">${t.status==="review"?`<button class="rowbtn" onclick="approveTx('${t.id}')">${tr("Approve")}</button> `:""}<button class="rowbtn danger" onclick="deleteTx('${t.id}')" aria-label="Delete ${esc(t.vendor)}">${tr("Delete")}</button></td>` : ""}</tr>`;
 
@@ -1504,7 +1587,7 @@ function addClient(){
   if(!name){ $("#ncName").focus(); toast("Give the client a name.", true); return; }
   const prov = $("#ncProv").value;
   DB.clients.push({id:"c"+(DB.clients.length+1+Date.now()%1000), name, prov,
-    entity:$("#ncEnt").value, bn:"- pending -", gstRegistered:true, yearEnd:$("#ncYE").value||"Dec 31"});
+    entity:$("#ncEnt").value, bn:"— pending —", gstRegistered:true, yearEnd:$("#ncYE").value||"Dec 31"});
   logAction(`Added client ${name} (${prov})`);
   toast(`${name} added to the roster.`);
   buildClientSelect(); render();
@@ -1518,9 +1601,9 @@ VIEWS.ledger = () => {
     ${kpi(tr("Transactions"), `${list.length}${list.length!==all.length?` <span class="faint" style="font-size:13px">of ${all.length}</span>`:""}`, `${s.review} flagged for review`)}
     ${kpi(tr("Sales tax collected"), money0(s.gstCollected), "goes on line 103")}
     ${kpi(tr("Input tax credits"), money0(s.itc), "recoverable tax paid")}
-    ${kpi(tr("Non-deductible add-back"), money0(s.meals*(1-RATES.mealsDeductible)), "50% of meals - ITA 67.1", "var(--maple)")}
+    ${kpi(tr("Non-deductible add-back"), money0(s.meals*(1-RATES.mealsDeductible)), "50% of meals — ITA 67.1", "var(--maple)")}
   </div>
-  ${!can("post") ? `<div class="notice" style="margin-bottom:14px">You are signed in as a client. The ledger is read-only here - ask Boreal to post or reclassify anything that looks wrong.</div>` : `
+  ${!can("post") ? `<div class="notice" style="margin-bottom:14px">You are signed in as a client. The ledger is read-only here — ask Boreal to post or reclassify anything that looks wrong.</div>` : `
   <div class="card" style="margin-bottom:14px">
     <h3>${tr("Record a transaction")}</h3>
     <div class="formrow">
@@ -1586,7 +1669,7 @@ VIEWS.gst = () => {
     <div class="card">
       <h3>GST/HST return<span class="sub">${c?esc(c.name):"all clients"} · ${state.year}</span></h3>
       ${tapeHTML(g.tape, "Form GST34")}
-      <div class="notice" style="margin-top:14px">Place of supply: ${RATES.prov[provOf()]?.name || provOf()} - ${rateLabel}. Filing frequency follows revenue: annual under $1.5M, quarterly to $6M, monthly above.</div>
+      <div class="notice" style="margin-top:14px">Place of supply: ${RATES.prov[provOf()]?.name || provOf()} — ${rateLabel}. Filing frequency follows revenue: annual under $1.5M, quarterly to $6M, monthly above.</div>
     </div>
     <div class="card">
       <h3>Quick method comparison<span class="sub">for registrants under $400,000 in taxable supplies</span></h3>
@@ -1638,7 +1721,7 @@ VIEWS.payroll = () => {
   </div>
   <div class="grid g2">
     <div class="card">
-      <h3>${tr("Paycheque detail")}<span class="sub">${runs.length?esc(runs[0].e.name):"-"}</span></h3>
+      <h3>${tr("Paycheque detail")}<span class="sub">${runs.length?esc(runs[0].e.name):"—"}</span></h3>
       ${runs.length ? tapeHTML(runs[0].r.tape, "T4127 annualized method") : `<p class="faint">No employees on file for this client.</p>`}
     </div>
     <div class="card">
@@ -1663,7 +1746,7 @@ VIEWS.tax = () => {
   const corp = c && c.entity==="corp";
   return `
   <div class="card" style="margin-bottom:14px">
-    <h3>${tr("Inputs")}<span class="sub">pre-filled from the ledger - override anything</span></h3>
+    <h3>${tr("Inputs")}<span class="sub">pre-filled from the ledger — override anything</span></h3>
     <div class="formrow">
       <label class="f"><span>Entity</span><select id="txnEntity" onchange="renderTaxCalc()"><option value="sole" ${!corp?"selected":""}>Sole proprietor (T1)</option><option value="corp" ${corp?"selected":""}>Corporation (T2)</option></select></label>
       <label class="f"><span>${tr("Province")}</span><select id="txnProv" onchange="renderTaxCalc()">${Object.keys(RATES.prov).map(p=>`<option value="${p}" ${p===provOf()?"selected":""}>${tr(RATES.prov[p].name)}</option>`).join("")}</select></label>
@@ -1684,10 +1767,10 @@ VIEWS.tax = () => {
         {l:"Operating expenses", v:-s.expenses},
         {l:"Payroll", v:-s.payroll},
         {k:"sub", l:"Book profit", v:s.bookProfit},
-        {l:"Add back: half of meals", em:`ITA 67.1 - ${money(s.meals)} × 50%`, v:r2(s.meals*(1-RATES.mealsDeductible))},
+        {l:"Add back: half of meals", em:`ITA 67.1 — ${money(s.meals)} × 50%`, v:r2(s.meals*(1-RATES.mealsDeductible))},
         {l:"Capital purchases excluded", em:`${money(s.capital)} goes to the CCA schedule instead`, v:0},
         {k:"grand", l:"Net income for tax purposes", v:s.netIncome},
-        {k:"note", l:"Capital items are not expensed. They enter a CCA class and are deducted over time - see the CCA schedule."}
+        {k:"note", l:"Capital items are not expensed. They enter a CCA class and are deducted over time — see the CCA schedule."}
       ], "T2125 reconciliation")}
       <div class="notice" style="margin-top:14px">Filing dates: T1 April 30. Self-employed returns June 15, but any balance is still due April 30. T2 six months after year-end.</div>
     </div>
@@ -1698,7 +1781,7 @@ function renderTaxCalc(){
   const out = entity==="corp"
     ? computeT2({activeIncome:num("txnBiz"), prov, associatedLimitUsed:num("txnAssoc")})
     : computeT1({prov, business:num("txnBiz"), employment:num("txnEmp"), other:num("txnOther"), rrsp:num("txnRrsp"), otherDed:num("txnDed")});
-  $("#taxCalc").innerHTML = tapeHTML(out.tape, entity==="corp"?"T2 - active business income":"T1 - personal");
+  $("#taxCalc").innerHTML = tapeHTML(out.tape, entity==="corp"?"T2 — active business income":"T1 — personal");
 }
 
 VIEWS.cca = () => {
@@ -1794,7 +1877,7 @@ function nextInvoiceNo(){
   const n = invScope().length + 181;
   return `2026-0${n}`;
 }
-let ITEMS = [{desc:"Brand system - discovery and design", qty:1, rate:8400},{desc:"Art direction", qty:12, rate:145}];
+let ITEMS = [{desc:"Brand system — discovery and design", qty:1, rate:8400},{desc:"Art direction", qty:12, rate:145}];
 function addItem(){
   if(!require("invoiceEdit","edit an invoice")) return;
   ITEMS.push({desc:"New line", qty:1, rate:0}); renderInvoiceInputs(); renderInvoice();
@@ -1807,7 +1890,7 @@ function saveInvoice(){
     to:$("#invTo").value.trim()||"Customer", prov:$("#invProv").value, date:"2026-08-15",
     terms:$("#invTerms").value, items:ITEMS.map(i=>({...i})), status:"draft"};
   DB.invoices.push(inv);
-  logAction(`Created invoice ${inv.no} for ${inv.to} - ${money(invTotals(inv).total)}`);
+  logAction(`Created invoice ${inv.no} for ${inv.to} — ${money(invTotals(inv).total)}`);
   toast(`Invoice ${inv.no} saved as a draft.`);
   render();
 }
@@ -1838,7 +1921,7 @@ function deleteInvoice(id){
 }
 function renderInvoiceInputs(){
   if(!$("#invItems")) return;
-  $("#invItems").innerHTML = ITEMS.map((it,i)=>`<div class="formrow" style="margin-bottom:8px;grid-template-columns:2fr 70px 100px 30px">
+  $("#invItems").innerHTML = ITEMS.map((it,i)=>`<div class="formrow invoice-item">
     <label class="f"><span>Description</span><input value="${esc(it.desc)}" oninput="ITEMS[${i}].desc=this.value;renderInvoice()"></label>
     <label class="f"><span>Qty</span><input type="number" value="${it.qty}" step="0.5" oninput="ITEMS[${i}].qty=parseFloat(this.value)||0;renderInvoice()"></label>
     <label class="f"><span>Rate</span><input type="number" value="${it.rate}" step="5" oninput="ITEMS[${i}].rate=parseFloat(this.value)||0;renderInvoice()"></label>
@@ -1857,7 +1940,7 @@ function renderInvoice(){
   const rows = [
     ...draft.items.map(i=>({l:esc(i.desc), em:`${i.qty} × ${money(i.rate)}`, v:r2(i.qty*i.rate)})),
     {k:"sub", l:"Subtotal", v:t.subtotal},
-    ...t.parts.map(p=>({l:p.label, em:`on ${money(t.subtotal)} - ${draft.prov} place of supply`, v:p.amount})),
+    ...t.parts.map(p=>({l:p.label, em:`on ${money(t.subtotal)} — ${draft.prov} place of supply`, v:p.amount})),
     {k:"grand", l:"Total due", v:t.total},
     {k:"note", l:`Invoice ${draft.no} · ${draft.terms} · from ${c.name} · BN ${c.bn}. A registrant must show the business number and the tax charged for the customer to claim an input tax credit.`}
   ];
@@ -2041,7 +2124,7 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 function liveScenes(){
   const c = DB.clients[0];
   const s = summarize(DB.tx.filter(t => t.clientId===c.id && yearOf(t)==="2025"));
-  /* keep the head of each tape plus its bottom line - a hero tape wants to
+  /* keep the head of each tape plus its bottom line — a hero tape wants to
      be readable at a glance, not complete. */
   const keep = (tape, n) => tape.filter(r=>r.k!=="note" && r.k!=="grand").slice(0,n)
                                 .concat(tape.filter(r=>r.k==="grand").slice(-1));
@@ -2118,18 +2201,45 @@ function render(){
 /* Marks carry data-pick; one delegated listener drives the whole page. */
 document.addEventListener("click", e => {
   const m = e.target.closest?.("[data-pick]");
-  if(m) pick(m.dataset.pick);
+  if(m){
+    const token = m.dataset.pick, tipText = m.dataset.tip;
+    pick(token);
+    if(tipText) requestAnimationFrame(() =>
+      $$('[data-pick][data-tip]').find(el=>el.dataset.pick===token && el.dataset.tip===tipText)?.focus());
+  }
 });
 
 /* One tooltip for every chart: marks carry data-tip, the document delegates. */
-document.addEventListener("mousemove", e => {
-  const mark = e.target.closest?.("[data-tip]"), el = $("#chartTip");
-  if(!mark){ el.style.opacity = 0; return; }
-  const [label, value] = mark.dataset.tip.split("|");
+function showChartTip(mark, x, y){
+  const el = $("#chartTip"), [label, value] = mark.dataset.tip.split("|");
   el.innerHTML = `${esc(label)}<br><b>${esc(value)}</b>`;
-  el.style.opacity = 1;
-  el.style.left = Math.min(e.clientX + 14, innerWidth - el.offsetWidth - 12) + "px";
-  el.style.top  = Math.max(8, e.clientY - el.offsetHeight - 12) + "px";
+  el.classList.add("on");
+  el.style.left = Math.max(8,Math.min(x + 14, innerWidth - el.offsetWidth - 12)) + "px";
+  el.style.top  = Math.max(8, y - el.offsetHeight - 12) + "px";
+}
+const hideChartTip = () => $("#chartTip").classList.remove("on");
+document.addEventListener("pointermove", e => {
+  const mark = e.target.closest?.("[data-tip]");
+  if(mark) showChartTip(mark, e.clientX, e.clientY); else hideChartTip();
+});
+document.addEventListener("focusin", e => {
+  const mark = e.target.closest?.("[data-tip]");
+  if(!mark) return;
+  const box = mark.getBoundingClientRect();
+  showChartTip(mark, box.left + box.width/2, box.top);
+});
+document.addEventListener("focusout", e => {
+  if(e.target.closest?.("[data-tip]")) hideChartTip();
+});
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape") hideChartTip();
+  const mark = e.target.closest?.("[data-pick]");
+  if(mark && (e.key==="Enter" || e.key===" ")){
+    e.preventDefault();
+    const token = mark.dataset.pick, tipText = mark.dataset.tip;
+    pick(token);
+    $$('[data-pick][data-tip]').find(el=>el.dataset.pick===token && el.dataset.tip===tipText)?.focus();
+  }
 });
 
 $$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));

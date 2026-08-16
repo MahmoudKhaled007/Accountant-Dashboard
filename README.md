@@ -2,6 +2,10 @@
 
 Single-file browser demo of a Canadian accounting and tax workspace. No build step, no dependencies, no backend. Open `index.html` and it runs.
 
+## Live demo
+
+[Open the Accountant System Demo](https://accountant-system-demo.netlify.app)
+
 ## Run it
 
 ```
