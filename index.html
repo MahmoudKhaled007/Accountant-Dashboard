@@ -6,233 +6,412 @@
 <title>Boreal — Canadian accounting workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* ============================================================
+   BOREAL — DESIGN SYSTEM
+   Metaphor: reconciliation. Figures settle onto a rule, the tape
+   prints line by line, columns align to a baseline. The page is a
+   ruled sheet, not a tray of cards: hairlines and whitespace group
+   things, so the numbers are the only thing with weight.
+
+   Token names are the contract — inline styles in the view layer
+   reference --brass/--jade/--maple/--s-* directly. The two themes
+   swap values only; no rule below is theme-specific.
+   ============================================================ */
 :root{
-  --bg:#101010; --surface:#181817; --raised:#222221; --line:#2E2E2C; --line-soft:#262625;
-  --text:#F2F1ED; --muted:#A5A29A; --faint:#6E6B64;
-  --jade:#59C3A3; --maple:#D6544F; --brass:#E5B34B; --violet:#8C7BE0;
-  /* Chart marks are stepped for the dark surface and validated for colour-vision
-     deficiency: L within 0.48–0.67, worst adjacent pair ΔE 17.7 deutan. The UI
-     tokens above stay brighter because text needs the contrast. */
-  --s-income:#41A687; --s-payroll:#8272E0; --s-expense:#D25A55; --s-grid:#2A2A28;
-  --radius:14px; --sunk:#0B0B0A;
-  --display:'Bricolage Grotesque',system-ui,sans-serif;
-  --body:'Public Sans',system-ui,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:light dark;
+  --display:'Schibsted Grotesk',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+
+  /* One shape rule: everything is 6px, except tags and chips, which
+     are pills, and rules, which are sharp. */
+  --radius:6px; --r-sm:4px; --r-pill:999px;
+  --gap:20px;
+  --ease-enter:cubic-bezier(.22,1,.36,1);   /* arriving — decelerates */
+  --ease-hover:cubic-bezier(.4,0,.2,1);     /* responding — snaps */
+
+  /* Light is the default: financial documents are light, and this is
+     a tool people read for eight hours and then print. */
+  --bg:#F6F7F8; --surface:#FFFFFF; --raised:#EDEFF1; --sunk:#FFFFFF;
+  --line:#DEE2E6; --line-soft:#E9ECEF;
+  --text:#12161B; --muted:#596270; --faint:#737B87;
+  --brass:#15507F;            /* the one accent: interactive, focus, tax */
+  --on-accent:#FFFFFF;
+  --accent-soft:#15507F14;
+  --jade:#0F7355; --maple:#A8382F; --warn:#8A5B0F;
+  --shadow:0 1px 2px #12161b0f, 0 8px 24px #12161b0a;
+
+  /* Chart marks are stepped for the surface behind them and validated
+     for colour-vision deficiency: the worst adjacent pair stays above
+     ΔE 17 deutan. UI tokens above run brighter because text needs it. */
+  --s-income:#1B6E59; --s-payroll:#4557A0; --s-expense:#A9524A; --s-grid:#E6E9EC;
 }
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1216; --surface:#161A20; --raised:#1F242C; --sunk:#0A0D10;
+    --line:#282E36; --line-soft:#20252C;
+    --text:#E6E9ED; --muted:#98A1AD; --faint:#79828F;
+    --brass:#7DB2E6; --on-accent:#0F1216; --accent-soft:#7DB2E622;
+    --jade:#46B08D; --maple:#DE6F67; --warn:#D6A544;
+    --shadow:0 1px 2px #0006, 0 12px 32px #0008;
+    --s-income:#3FA987; --s-payroll:#7E8CE0; --s-expense:#D4736B; --s-grid:#242B33;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1216; --surface:#161A20; --raised:#1F242C; --sunk:#0A0D10;
+  --line:#282E36; --line-soft:#20252C;
+  --text:#E6E9ED; --muted:#98A1AD; --faint:#79828F;
+  --brass:#7DB2E6; --on-accent:#0F1216; --accent-soft:#7DB2E622;
+  --jade:#46B08D; --maple:#DE6F67; --warn:#D6A544;
+  --shadow:0 1px 2px #0006, 0 12px 32px #0008;
+  --s-income:#3FA987; --s-payroll:#7E8CE0; --s-expense:#D4736B; --s-grid:#242B33;
+}
+
 *{box-sizing:border-box}
 [hidden]{display:none !important}  /* author display rules otherwise beat the attribute */
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:13.5px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv05","ss01"}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:var(--r-sm)}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .pos{color:var(--jade)} .neg{color:var(--maple)} .brass{color:var(--brass)}
 .muted{color:var(--muted)} .faint{color:var(--faint)}
 
-/* shell */
-.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh;background:linear-gradient(90deg,var(--surface) 0 236px,var(--bg) 236px)}
-.rail{background:var(--surface);border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
-.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(150deg,var(--brass),var(--maple));display:grid;place-items:center;font-family:var(--display);font-weight:800;color:#12120F}
-.brand h1{font-family:var(--display);font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em}
-.brand small{display:block;color:var(--faint);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
-.navgroup{margin-bottom:18px}
-.navgroup>span{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:0 10px 8px}
-.nav{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;text-align:left;padding:8px 10px;border-radius:9px;color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+/* ---- shell ------------------------------------------------------- */
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:24px 14px;
+  position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.mark{width:30px;height:30px;border-radius:var(--radius);background:var(--brass);color:var(--on-accent);
+  display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:15px;flex:0 0 auto}
+.brand h1{font-family:var(--display);font-size:16.5px;font-weight:700;margin:0;letter-spacing:-.015em}
+.brand small{display:block;color:var(--faint);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;margin-top:1px}
+.navgroup{margin-bottom:20px}
+.navgroup>span{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+  padding:0 10px 8px;border-bottom:1px solid var(--line-soft);margin-bottom:6px}
+.nav{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;text-align:left;
+  padding:7px 10px;border-radius:var(--r-sm);color:var(--muted);cursor:pointer;font-size:13px;
+  transition:background .15s var(--ease-hover),color .15s var(--ease-hover)}
 .nav:hover{background:var(--raised);color:var(--text)}
-.nav[aria-current="true"]{background:var(--raised);color:var(--text);box-shadow:inset 2px 0 0 var(--brass)}
-.nav .ico{width:16px;text-align:center;opacity:.9}
-main{padding:26px 30px 60px;max-width:1320px}
-.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:24px;
-  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
-.topbar h2{font-family:var(--display);font-size:26px;font-weight:700;margin:2px 0 0;letter-spacing:-.02em}
-.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
-.controls{display:flex;gap:10px;flex-wrap:wrap}
-select,input,textarea{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
-input[type=number],input[type=date]{font-family:var(--mono)}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:var(--muted)}
-label.f>span{letter-spacing:.04em}
-.btn{background:var(--brass);color:#12120F;border:0;border-radius:9px;padding:9px 15px;font-weight:600;cursor:pointer;transition:filter .15s}
-.btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-.btn.ghost:hover{background:var(--raised)}
+.nav[aria-current="true"]{background:var(--accent-soft);color:var(--brass);font-weight:600}
+.nav .ico{width:15px;text-align:center;opacity:.75;font-size:12px}
+.nav[aria-current="true"] .ico{opacity:1}
 
-/* cards */
-.grid{display:grid;gap:14px}
-.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g1{grid-template-columns:1fr}
+main{padding:0 clamp(18px,2.4vw,34px) 64px;max-width:1420px}
+.topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;
+  padding:20px 0 16px;border-bottom:1px solid var(--line);margin-bottom:24px;
+  position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px)}
+.topbar h2{font-family:var(--display);font-size:27px;font-weight:700;margin:3px 0 0;letter-spacing:-.025em}
+.eyebrow{font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--faint)}
+/* One control height across the whole bar, so the row reads as a single
+   instrument rather than four stacked captions of different sizes. */
+.controls{--h:32px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.controls>select,.controls .langtog,.controls .userchip,.controls .btn{height:var(--h)}
+.controls select{padding:0 9px;font-size:12.5px}
+.controls .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.btn.sm{padding:0 13px;font-size:12px;display:inline-flex;align-items:center}
+
+/* ---- form controls ----------------------------------------------- */
+select,input,textarea{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:7px 10px;transition:border-color .15s var(--ease-hover)}
+select:hover,input:hover,textarea:hover{border-color:var(--muted)}
+input[type=number],input[type=date]{font-family:var(--mono)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+label.f>span{letter-spacing:.05em}
+.btn{background:var(--brass);color:var(--on-accent);border:0;border-radius:var(--radius);padding:9px 16px;
+  font-weight:600;font-size:13px;cursor:pointer;position:relative;overflow:hidden;
+  transition:filter .15s var(--ease-hover),transform .12s var(--ease-hover)}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+/* One shine pass on hover: feedback on the primary action, nothing else. */
+.btn:not(.ghost)::after{content:"";position:absolute;top:0;left:-80%;width:45%;height:100%;
+  background:linear-gradient(120deg,transparent,#ffffff59,transparent);transform:skewX(-20deg);
+  transition:left .55s var(--ease-hover)}
+.btn:not(.ghost):hover::after{left:130%}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{background:var(--raised);filter:none}
+
+/* ---- the ruled sheet: panels are rules and space, not boxes ------- */
+.grid{display:grid;gap:var(--gap)}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)} .g1{grid-template-columns:1fr}
 .span2{grid-column:span 2}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.card h3{font-family:var(--display);font-size:13.5px;font-weight:600;margin:0 0 14px;letter-spacing:.01em}
-.card h3 .sub{font-family:var(--body);font-weight:400;color:var(--faint);font-size:11.5px;margin-left:8px}
-.kpi .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.kpi .val{font-family:var(--mono);font-size:29px;font-weight:500;letter-spacing:-.035em;margin-top:10px;line-height:1.05}
-.kpi .foot{font-size:11.5px;color:var(--faint);margin-top:6px}
+.card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 6px;
+  min-width:0}
+.card h3{font-family:var(--display);font-size:14px;font-weight:700;margin:0 0 16px;letter-spacing:-.005em;
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
+.card h3 .sub{font-family:var(--body);font-weight:400;color:var(--faint);font-size:11.5px;margin:0;letter-spacing:0}
+
+/* Figures: a heavy rule, a quiet label, then the number carries the weight. */
+.kpi{border-top:1px solid var(--text);padding:13px 0 4px}
+.kpi .lbl{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-family:var(--mono);font-size:clamp(25px,2.5vw,31px);font-weight:500;letter-spacing:-.04em;
+  margin-top:9px;line-height:1.02;animation:inkIn .5s var(--ease-enter) .1s both}
+.kpi .foot{font-size:11px;color:var(--faint);margin-top:7px}
 .kpi .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 
-/* money figures: the amount leads, the currency mark and cents recede */
+/* Money: the amount leads, the currency mark and cents recede. */
 .fig{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig i{font-style:normal;opacity:.45;margin-right:.5px}
 .fig em{font-style:normal;opacity:.5;font-size:.78em}
-.kpi .val .fig i{font-size:.62em;vertical-align:.16em}
-td .fig,.t-row .fig{font-size:12.5px}
+.kpi .val .fig i{font-size:.6em;vertical-align:.18em}
+td .fig,.t-row .fig{font-size:12px}
 
-.delta{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.delta.up{color:var(--jade);border-color:#2c4d43;background:#59c3a312}
-.delta.down{color:var(--maple);border-color:#4d2c2b;background:#d6544f12}
+.delta{display:inline-flex;align-items:center;gap:3px;font-family:var(--mono);font-size:10.5px;
+  padding:2px 8px;border-radius:var(--r-pill);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.delta.up{color:var(--jade);border-color:color-mix(in srgb,var(--jade) 35%,transparent)}
+.delta.down{color:var(--maple);border-color:color-mix(in srgb,var(--maple) 35%,transparent)}
 
-/* ranked bars — magnitude by identity, one hue, length does the encoding */
-.rank{display:flex;flex-direction:column;gap:11px;margin-top:2px}
-.rank .r-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+/* ---- ranked bars: one hue, length does the encoding --------------- */
+.rank{display:flex;flex-direction:column;gap:12px;margin-top:2px}
+.rank .r-row{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:baseline}
 .rank .r-lab{font-size:12.5px}
-.rank .r-track{grid-column:1/-1;height:7px;border-radius:4px;background:var(--raised);overflow:hidden}
-.rank .r-fill{display:block;height:100%;border-radius:4px;background:var(--s-expense);transition:width .4s ease}
-.rank .r-row:hover .r-fill{filter:brightness(1.18)}
+.rank .r-track{grid-column:1/-1;height:6px;border-radius:var(--r-sm);background:var(--raised);overflow:hidden}
+.rank .r-fill{display:block;height:100%;border-radius:var(--r-sm);background:var(--s-expense);
+  transform-origin:left;animation:growX .6s var(--ease-enter) both}
+.rank .r-row:hover .r-fill{filter:brightness(1.15)}
+.rank .r-row[data-pick]{cursor:pointer;border-radius:var(--r-sm);padding:5px 7px;margin:-5px -7px;
+  transition:background .15s var(--ease-hover)}
+.rank .r-row[data-pick]:hover{background:var(--raised)}
+.rank .r-row.on{background:var(--accent-soft)}
+.rank .r-row.on .r-lab{color:var(--brass);font-weight:600}
 
-/* tax reserve meter */
-.meter{height:12px;border-radius:7px;background:var(--raised);position:relative;overflow:hidden;margin:14px 0 8px}
-.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--s-income),var(--brass))}
-.meter>u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);opacity:.85}
-.mlegend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+/* ---- tax reserve meter ------------------------------------------- */
+.meter{height:10px;border-radius:var(--r-pill);background:var(--raised);position:relative;overflow:hidden;margin:14px 0 8px}
+.meter>i{display:block;height:100%;border-radius:var(--r-pill);background:var(--brass);
+  transform-origin:left;animation:growX .7s var(--ease-enter) both}
+.meter>u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.7}
+.mlegend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 
-/* clickable marks and the focus chip they set */
+/* ---- focus: clicking a mark filters the whole page ---------------- */
 .chart [data-pick]{cursor:pointer}
 .chart rect.dmark{transform-box:fill-box;transform-origin:bottom}
-.rank .r-row[data-pick]{cursor:pointer;border-radius:8px;padding:4px 6px;margin:-4px -6px;transition:background .15s}
-.rank .r-row[data-pick]:hover{background:var(--raised)}
-.rank .r-row.on{background:var(--raised);box-shadow:inset 2px 0 0 var(--brass)}
-.focusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
-.focusbar b{font-family:var(--display);font-size:14px}
-.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--brass);color:var(--brass);background:#e5b34b12}
-.chip button{background:none;border:0;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0}
-.focusnums{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
-.focusnums span{font-size:11px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;display:block}
+.focusbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;padding:12px 16px;
+  border:1px solid var(--brass);border-radius:var(--radius);background:var(--accent-soft)}
+.focusbar b{font-family:var(--display);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:12px;padding:3px 6px 3px 11px;
+  border-radius:var(--r-pill);background:var(--brass);color:var(--on-accent);font-weight:500}
+.chip button{background:none;border:0;color:inherit;cursor:pointer;font-size:15px;line-height:1;
+  padding:0 3px;opacity:.75}
+.chip button:hover{opacity:1}
+.focusnums{display:flex;gap:26px;margin-left:auto;flex-wrap:wrap}
+.focusnums span{font-size:10px;color:var(--faint);letter-spacing:.13em;text-transform:uppercase;display:block}
 
-/* motion: one entrance system, one draw-in for charts */
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ---- motion: figures settle, the tape prints, bars grow from base --
+   Every animation below is entrance or feedback. Nothing loops. ----- */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes inkIn{from{opacity:0;filter:blur(3px);transform:translateY(4px)}to{opacity:1;filter:blur(0);transform:none}}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-#view .card{animation:rise .34s cubic-bezier(.2,.7,.3,1) both}
-#view .grid>.card:nth-child(2){animation-delay:.04s}
-#view .grid>.card:nth-child(3){animation-delay:.08s}
-#view .grid>.card:nth-child(4){animation-delay:.12s}
-.chart rect.dmark{animation:grow .5s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tapein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes riseWord{to{opacity:1;transform:none}}
+#view .card{animation:rise .38s var(--ease-enter) both}
+#view .grid>.card:nth-child(2){animation-delay:.05s}
+#view .grid>.card:nth-child(3){animation-delay:.1s}
+#view .grid>.card:nth-child(4){animation-delay:.15s}
+.chart rect.dmark{animation:grow .5s var(--ease-enter) both}
 .chart polyline.trace{stroke-dasharray:var(--len);animation:draw .9s ease-out .1s both}
 .chart .lyr{animation:fade .5s ease .5s both}
-.rank .r-fill{animation:grow-x .6s cubic-bezier(.2,.8,.3,1) both}
-@keyframes grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.rank .r-fill{transform-origin:left}
-.nav,.btn,.rowbtn,.who,.card{transition:background .15s,color .15s,border-color .15s,transform .15s}
 @media (prefers-reduced-motion:reduce){
-  #view .card,.chart rect.dmark,.chart polyline.trace,.chart .lyr,.rank .r-fill{animation:none}
+  #view .card,.chart rect.dmark,.chart polyline.trace,.chart .lyr,.rank .r-fill,
+  .kpi .val,.meter>i,.t-row,.toast,.who,.auth .pitch h2 .w{animation:none;opacity:1;transform:none;filter:none}
   .chart polyline.trace{stroke-dasharray:none}
+  .btn::after,.auth .pitch::before{display:none}
 }
 
-#chartTip{position:fixed;pointer-events:none;z-index:70;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;box-shadow:0 10px 30px #000a;opacity:0;transition:opacity .1s}
-#chartTip b{font-family:var(--mono);font-weight:500}
+#chartTip{position:fixed;pointer-events:none;z-index:70;background:var(--text);color:var(--bg);
+  border-radius:var(--radius);padding:8px 12px;font-size:11.5px;box-shadow:var(--shadow);
+  opacity:0;transition:opacity .1s}
+#chartTip b{font-family:var(--mono);font-weight:600}
 .chart rect.dmark,.chart circle.dmark{transition:opacity .12s}
-.chart:hover rect.dmark:not(:hover){opacity:.55}
-.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chart:hover rect.dmark:not(:hover){opacity:.5}
+.dot{width:8px;height:8px;border-radius:2px;display:inline-block}
 
-/* the tape — signature element */
-.tape{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;
-  background-image:radial-gradient(circle at 0 6px,var(--bg) 3px,transparent 3.5px),radial-gradient(circle at 100% 6px,var(--bg) 3px,transparent 3.5px);
+/* ---- the tape: the signature element, and the reason to trust it -- */
+.tape{background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;
+  font-family:var(--mono);font-size:12px;box-shadow:var(--shadow);
+  background-image:radial-gradient(circle at 0 6px,var(--bg) 3px,transparent 3.5px),
+                   radial-gradient(circle at 100% 6px,var(--bg) 3px,transparent 3.5px);
   background-size:12px 12px;background-repeat:repeat-y;background-position:left top,right top}
-.tape .t-head{display:flex;justify-content:space-between;color:var(--faint);font-size:10px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px}
-.t-row{display:flex;justify-content:space-between;gap:16px;padding:4px 0;border-bottom:1px dotted var(--line-soft);animation:tapein .22s ease both}
+.tape .t-head{display:flex;justify-content:space-between;color:var(--faint);font-size:9.5px;
+  letter-spacing:.15em;text-transform:uppercase;border-bottom:1px solid var(--line);
+  padding-bottom:9px;margin-bottom:9px}
+.t-row{display:flex;justify-content:space-between;gap:18px;padding:4px 0;
+  border-bottom:1px dotted var(--line-soft);animation:tapein .22s ease both}
 .t-row:last-child{border-bottom:0}
 .t-row .l{color:var(--muted)}
-.t-row .l em{display:block;font-style:normal;color:var(--faint);font-size:10.5px;font-family:var(--body)}
+.t-row .l em{display:block;font-style:normal;color:var(--faint);font-size:10.5px;font-family:var(--body);line-height:1.45}
 .t-row .v{white-space:nowrap}
-.t-row.sub{color:var(--text)}
-.t-row.sub .l{color:var(--text)}
-.t-row.total{border-top:1px solid var(--line);border-bottom:2px double var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.t-row.sub,.t-row.sub .l{color:var(--text)}
+.t-row.total{border-top:1px solid var(--line);border-bottom:2px double var(--line);margin-top:7px;
+  padding-top:9px;font-weight:600}
 .t-row.total .l{color:var(--text)}
-.t-row.grand{border-bottom:0;font-size:15px;font-weight:700}
+.t-row.grand{border-bottom:0;font-size:14.5px;font-weight:700}
 .t-row.grand .v{color:var(--brass)}
 .t-row.note{border-bottom:0}
-.t-row.note .l{color:var(--faint);font-size:10.5px;font-family:var(--body)}
-@keyframes tapein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.t-row{animation:none}}
+.t-row.note .l{color:var(--faint);font-size:10.5px;font-family:var(--body);line-height:1.5}
 
-/* tables */
+/* ---- tables ------------------------------------------------------ */
 table{width:100%;border-collapse:collapse}
-th{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);text-align:left;font-weight:500;padding:0 8px 9px;border-bottom:1px solid var(--line)}
-td{padding:9px 8px;border-bottom:1px solid var(--line-soft);font-size:13px}
+th{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:left;
+  font-weight:500;padding:0 9px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px;border-bottom:1px solid var(--line-soft);font-size:12.5px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s var(--ease-hover)}
 tbody tr:hover{background:var(--raised)}
 td.r,th.r{text-align:right}
-.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
-.tag.ok{color:var(--jade);border-color:#2c4d43} .tag.warn{color:var(--brass);border-color:#4b3d20} .tag.bad{color:var(--maple);border-color:#4d2c2b}
-.bar{height:6px;border-radius:4px;background:var(--raised);overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--brass)}
+.tag{display:inline-block;font-size:10px;padding:2px 9px;border-radius:var(--r-pill);
+  border:1px solid var(--line);color:var(--muted);letter-spacing:.02em}
+.tag.ok{color:var(--jade);border-color:color-mix(in srgb,var(--jade) 35%,transparent)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.tag.bad{color:var(--maple);border-color:color-mix(in srgb,var(--maple) 35%,transparent)}
+.bar{height:5px;border-radius:var(--r-pill);background:var(--raised);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:var(--r-pill);background:var(--brass);
+  transform-origin:left;animation:growX .6s var(--ease-enter) both}
 
-/* charts */
+/* ---- charts ------------------------------------------------------ */
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:10px}
-.legend span{display:flex;align-items:center;gap:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}
+.legend span{display:flex;align-items:center;gap:7px}
 
+/* ---- blocks ------------------------------------------------------ */
 .formrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
-.stack{display:flex;flex-direction:column;gap:14px}
-.notice{border-left:2px solid var(--brass);padding:8px 12px;background:var(--raised);border-radius:0 8px 8px 0;font-size:12.5px;color:var(--muted)}
-footer{color:var(--faint);font-size:11.5px;margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
-.check{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dotted var(--line-soft);font-family:var(--mono);font-size:12px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.notice{padding:10px 13px;background:var(--raised);border-radius:var(--radius);font-size:12px;color:var(--muted)}
+.notice b{color:var(--text)}
+footer{color:var(--faint);font-size:11px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px;max-width:100ch}
+.check{display:flex;justify-content:space-between;gap:12px;padding:7px 0;
+  border-bottom:1px solid var(--line-soft);font-family:var(--mono);font-size:11.5px}
+.check:last-child{border-bottom:0}
 
-/* auth, identity, permissions */
-.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
-.auth .pitch{background:var(--surface);border-right:1px solid var(--line);padding:56px 52px;display:flex;flex-direction:column;justify-content:space-between}
-.auth .pitch h2{font-family:var(--display);font-size:40px;line-height:1.08;letter-spacing:-.03em;margin:26px 0 14px;max-width:12ch}
-.auth .pitch p{color:var(--muted);max-width:44ch;margin:0 0 10px}
-.auth .pick{padding:56px 52px;display:flex;flex-direction:column;justify-content:center;gap:14px;width:100%;max-width:520px;margin:0 auto}
-.auth .pick>h3{font-family:var(--display);font-size:20px;margin:0 0 2px}
-.who{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
-.who:hover{border-color:var(--brass);transform:translateY(-1px);background:var(--raised)}
-.who b{display:block;font-family:var(--display);font-size:15px}
-.who small{color:var(--muted);display:block;margin-top:2px}
-.who .arrow{margin-left:auto;color:var(--faint)}
-.avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;color:#12120F;flex:0 0 auto}
-.avatar.sm{width:28px;height:28px;font-size:11px;border-radius:9px}
-.avatar.acct{background:linear-gradient(150deg,var(--brass),#c98a2f)}
-.avatar.clnt{background:linear-gradient(150deg,var(--jade),#3d9c80)}
-.userchip{display:flex;align-items:center;gap:9px;padding:5px 6px 5px 5px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
-.userchip .meta{line-height:1.25}
-.userchip .meta b{font-size:12.5px;display:block}
-.userchip .meta small{font-size:10.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
-.langtog{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
-.langtog button{background:none;border:0;padding:8px 11px;color:var(--muted);cursor:pointer;font-size:11.5px;font-weight:600;letter-spacing:.06em;transition:background .15s,color .15s}
-.langtog button:hover{color:var(--text)}
-.langtog button[aria-pressed="true"]{background:var(--raised);color:var(--brass)}
-.linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:11.5px;text-decoration:underline;text-underline-offset:3px;padding:4px}
+/* ---- identity and permissions ------------------------------------ */
+.auth{min-height:100dvh;display:grid;grid-template-columns:1.05fr .95fr}
+.auth .pitch{background:var(--surface);border-right:1px solid var(--line);padding:clamp(32px,5vw,60px);
+  display:flex;flex-direction:column;justify-content:space-between;gap:34px;
+  position:relative;overflow:hidden;isolation:isolate}
+/* Ambient drift, dark sections only in spirit: it reads as paper under a
+   moving light. Low opacity so it never competes with the type. */
+.auth .pitch::before{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 22% 18%,var(--accent-soft),transparent 46%),
+             radial-gradient(circle at 82% 78%,color-mix(in srgb,var(--jade) 9%,transparent),transparent 42%);
+  animation:pitchDrift 28s ease-in-out infinite alternate;will-change:transform}
+@keyframes pitchDrift{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(2.5%,-3%,0) rotate(5deg)}}
+/* The tape prints itself in the dead space, cycling real engine output. It is
+   the product's own signature element used as the proof of the headline. */
+.livetape{width:min(340px,100%);margin-top:34px;pointer-events:none}
+.livetape .tape{font-size:11px;padding:15px 17px}
+.livetape .t-row{padding:3.5px 0}
+.livetape .t-row .l em{font-size:9.5px}
+.livetape .t-row.grand{font-size:13px}
+/* Short viewports have no room to spare; the headline wins. */
+@media (max-height:720px){.livetape{display:none}}
+
+.auth .pitch h2{font-family:var(--display);font-size:clamp(30px,4.2vw,50px);line-height:1.06;
+  letter-spacing:-.035em;margin:20px 0 16px;max-width:15ch}
+.auth .pitch h2 .w{display:inline-block;opacity:0;transform:translateY(16px);
+  animation:riseWord .55s var(--ease-enter) both;animation-delay:calc(var(--i,0) * 60ms)}
+.auth .pitch p{color:var(--muted);max-width:46ch;margin:0;font-size:14.5px;line-height:1.6}
+/* Real figures pulled from the engine, not decoration. */
+.authstats{display:flex;flex-wrap:wrap;gap:0 40px;margin-top:30px}
+.authstats>div{border-top:1px solid var(--text);padding-top:10px;min-width:104px}
+.authstats b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;letter-spacing:-.035em}
+.authstats span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin-top:5px}
+.auth .pick{padding:clamp(32px,5vw,60px);display:flex;flex-direction:column;justify-content:center;
+  gap:14px;width:100%;max-width:540px;margin:0 auto}
+.auth .pick>h3{font-family:var(--display);font-size:19px;font-weight:700;margin:0;letter-spacing:-.015em}
+.who{display:flex;gap:15px;align-items:center;width:100%;text-align:left;padding:17px;
+  border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);cursor:pointer;
+  margin-bottom:11px;animation:riseWord .45s var(--ease-enter) both;animation-delay:calc(var(--i,0) * 80ms);
+  opacity:0;transform:translateY(16px);
+  transition:border-color .18s var(--ease-hover),transform .18s var(--ease-hover),box-shadow .18s var(--ease-hover)}
+.who:hover{border-color:var(--brass);transform:translateY(-2px);box-shadow:var(--shadow)}
+.who b{display:block;font-family:var(--display);font-size:14.5px;font-weight:700}
+.who small{color:var(--muted);display:block;margin-top:2px;font-size:11.5px;line-height:1.5}
+.who .arrow{margin-left:auto;color:var(--faint);transition:transform .18s var(--ease-hover),color .18s}
+.who:hover .arrow{color:var(--brass);transform:translateX(3px)}
+.avatar{width:38px;height:38px;border-radius:var(--radius);display:grid;place-items:center;
+  font-family:var(--mono);font-size:12.5px;font-weight:600;flex:0 0 auto}
+.avatar.sm{width:27px;height:27px;font-size:10.5px;border-radius:var(--r-sm)}
+.avatar.acct{background:var(--brass);color:var(--on-accent)}
+.avatar.clnt{background:var(--jade);color:var(--bg)}
+.userchip{display:flex;align-items:center;gap:8px;padding:0 11px 0 4px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--surface)}
+.userchip .avatar.sm{width:24px;height:24px;font-size:10px}
+.userchip .meta{line-height:1.15}
+.userchip .meta b{font-size:12px;display:block;white-space:nowrap}
+.userchip .meta small{font-size:9px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+.langtog{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--surface)}
+.langtog button{background:none;border:0;padding:0 12px;color:var(--muted);cursor:pointer;font-size:11px;
+  font-weight:600;letter-spacing:.06em;display:grid;place-items:center;
+  transition:background .15s var(--ease-hover),color .15s var(--ease-hover)}
+#themeTog button{font-size:13px;padding:0 11px}
+.langtog button:hover{color:var(--text);background:var(--raised)}
+.langtog button[aria-pressed="true"]{background:var(--accent-soft);color:var(--brass)}
+.linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:11px;text-decoration:underline;
+  text-underline-offset:3px;padding:4px}
 .linkbtn:hover{color:var(--text)}
-.locked{text-align:center;padding:60px 20px}
-.locked .avatar{margin:0 auto 16px}
-.rowbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:2px 8px;font-size:11px;cursor:pointer}
-.rowbtn:hover{border-color:var(--brass);color:var(--text)}
+.locked{text-align:center;padding:64px 20px;border-top:0}
+.locked .avatar{margin:0 auto 18px}
+.rowbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:var(--r-sm);
+  padding:2px 9px;font-size:10.5px;cursor:pointer;transition:border-color .15s,color .15s}
+.rowbtn:hover{border-color:var(--brass);color:var(--brass)}
 .rowbtn.danger:hover{border-color:var(--maple);color:var(--maple)}
-td select.inline{background:none;border:1px solid transparent;padding:2px 4px;font-size:12.5px;color:var(--muted);border-radius:6px;max-width:150px}
+td select.inline{background:none;border:1px solid transparent;padding:2px 5px;font-size:12px;
+  color:var(--muted);border-radius:var(--r-sm);max-width:155px}
 td select.inline:hover{border-color:var(--line);color:var(--text)}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
-.filters input[type=search]{min-width:200px}
-#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:60}
-.toast{background:var(--raised);border:1px solid var(--line);border-left:2px solid var(--jade);border-radius:10px;padding:10px 14px;font-size:12.5px;box-shadow:0 8px 24px #0008;animation:toastin .2s ease both}
-.toast.warn{border-left-color:var(--maple)}
-@keyframes toastin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card:hover{border-color:#3B3B38}
-.spark{margin-top:10px;display:block;width:100%;height:28px}
-@media (prefers-reduced-motion:reduce){.toast,.who{animation:none;transition:none}}
-@media (max-width:820px){ .auth{grid-template-columns:1fr} .auth .pitch{border-right:0;border-bottom:1px solid var(--line);padding:34px 26px} .auth .pick{padding:26px} }
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.filters input[type=search]{min-width:210px}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:9px;z-index:60}
+.toast{background:var(--text);color:var(--bg);border-radius:var(--radius);padding:11px 15px;font-size:12.5px;
+  box-shadow:var(--shadow);animation:toastin .22s var(--ease-enter) both;max-width:340px}
+.toast.warn{background:var(--maple);color:#fff}
+.spark{margin-top:12px;display:block;width:100%;height:26px}
 
-@media (max-width:1000px){
-  .app{grid-template-columns:1fr}
-  .rail{position:static;height:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .brand{margin:0 16px 0 0} .navgroup{margin:0} .navgroup>span{display:none}
-  .g4,.g3,.g2{grid-template-columns:1fr 1fr} .span2{grid-column:span 2}
-  main{padding:18px}
+/* ---- responsive: high-density columns collapse to one ------------- */
+@media (max-width:900px){
+  .auth{grid-template-columns:1fr}
+  .auth .pitch{border-right:0;border-bottom:1px solid var(--line)}
+  .authstats{gap:0 26px}
 }
-@media (max-width:620px){ .g4,.g3,.g2{grid-template-columns:1fr} .span2{grid-column:span 1} }
-@media print{ .rail,.controls,.btn{display:none} body{background:#fff;color:#000} .card{border-color:#ccc} }
+@media (max-width:1080px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}
+  .brand{margin:0 18px 0 0} .navgroup{margin:0;display:flex;gap:4px}
+  .navgroup>span{display:none}
+  .g4,.g3,.g2{grid-template-columns:1fr 1fr} .span2{grid-column:span 2}
+  main{padding:0 16px 48px}
+  .focusnums{margin-left:0;width:100%}
+}
+@media (max-width:640px){
+  .g4,.g3,.g2{grid-template-columns:1fr} .span2{grid-column:span 1}
+  .topbar{position:static}
+  .controls{width:100%}
+}
+
+/* ---- print: this is a document, so make it one -------------------- */
+@media print{
+  /* Print is deterministic: it restates every themed token, so a page
+     printed out of dark mode lands on paper identically to a light one. */
+  :root,:root[data-theme="dark"]{
+    --bg:#fff;--surface:#fff;--sunk:#fff;--raised:#f4f4f2;--text:#000;--muted:#333;--faint:#555;
+    --line:#bbb;--line-soft:#ddd;--brass:#000;--on-accent:#fff;--accent-soft:#00000010;--shadow:none;
+    --jade:#0F7355;--maple:#A8382F;--warn:#7A5210;
+    --s-income:#1B6E59;--s-payroll:#4557A0;--s-expense:#A9524A;--s-grid:#DDD}
+  .rail,.controls,.btn,.rowbtn,.filters,#toasts,footer .brass{display:none}
+  .app{grid-template-columns:1fr}
+  .card{break-inside:avoid;animation:none}
+  .tape{box-shadow:none;background-image:none}
+  .topbar{position:static;backdrop-filter:none}
+}
 </style>
 </head>
 <body>
@@ -241,16 +420,22 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
     <div class="brand"><div class="mark">B</div><div><h1>Boreal</h1><small>Accounting works</small></div></div>
     <div>
       <div class="eyebrow" id="authEyebrow">Canadian small business</div>
-      <h2 id="authHead">The books, the filings, and the reason behind every number.</h2>
+      <h2 id="authHead">Every figure, and the arithmetic behind it.</h2>
       <p id="authP1"></p>
-      <p id="authP2"></p>
+      <div class="authstats" id="authStats"></div>
+      <div class="livetape" id="liveTape" aria-hidden="true"></div>
     </div>
-    <div class="faint" style="font-size:11.5px" id="authFoot"></div>
+    <div class="faint" style="font-size:11px" id="authFoot"></div>
   </div>
   <div class="pick">
-    <span class="langtog" id="authLang" style="align-self:flex-start;margin-bottom:6px" role="group" aria-label="Language">
-      <button data-lang="en" onclick="setLang('en')">EN</button><button data-lang="fr" onclick="setLang('fr')">FR</button>
-    </span>
+    <div style="display:flex;gap:10px;align-self:flex-start;margin-bottom:6px">
+      <span class="langtog" id="authLang" role="group" aria-label="Language">
+        <button data-lang="en" onclick="setLang('en')">EN</button><button data-lang="fr" onclick="setLang('fr')">FR</button>
+      </span>
+      <span class="langtog" id="themeTogAuth" role="group" aria-label="Theme">
+        <button data-theme="light" onclick="setTheme('light')" title="Light">☀</button><button data-theme="dark" onclick="setTheme('dark')" title="Dark">☾</button>
+      </span>
+    </div>
     <h3 id="authPick">Choose how to sign in</h3>
     <p class="muted" style="margin:0 0 8px" id="authSub"></p>
     <div id="whoList"></div>
@@ -287,18 +472,23 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
         <div class="eyebrow" id="crumb">Practice overview</div>
         <h2 id="title">Overview</h2>
       </div>
+      <!-- Controls carry their names in aria-label, not in a stack of tiny
+           captions: a year dropdown and an EN/FR switch explain themselves. -->
       <div class="controls">
-        <label class="f" id="clientField"><span id="lblClient">Client</span><select id="clientSel"></select></label>
-        <label class="f"><span id="lblYear">Tax year</span><select id="yearSel"><option>2025</option><option>2026 (to date)</option></select></label>
-        <label class="f"><span id="lblLang">Language</span>
-          <span class="langtog" role="group" aria-label="Language">
-            <button data-lang="en" onclick="setLang('en')">EN</button><button data-lang="fr" onclick="setLang('fr')">FR</button>
-          </span></label>
-        <label class="f"><span id="lblUser">Signed in</span>
-          <span class="userchip"><span class="avatar sm" id="userAvatar"></span>
-            <span class="meta"><b id="userName"></b><small id="userRole"></small></span>
-            <button class="linkbtn" onclick="signOut()">Sign out</button></span>
-        </label>
+        <span id="clientField"><select id="clientSel"></select></span>
+        <select id="yearSel"><option>2025</option><option>2026 (to date)</option></select>
+        <span class="langtog" id="langTog" role="group">
+          <button data-lang="en" onclick="setLang('en')">EN</button><button data-lang="fr" onclick="setLang('fr')">FR</button>
+        </span>
+        <span class="langtog" id="themeTog" role="group">
+          <button data-theme="light" onclick="setTheme('light')">☀</button><button data-theme="dark" onclick="setTheme('dark')">☾</button>
+        </span>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="userchip">
+          <span class="avatar sm" id="userAvatar"></span>
+          <span class="meta"><b id="userName"></b><small id="userRole"></small></span>
+        </span>
+        <button class="btn ghost sm" id="signOutBtn" onclick="signOut()">Sign out</button>
       </div>
     </div>
     <div id="view"></div>
@@ -379,10 +569,11 @@ const FR = {
   "Sales tax":"Taxe de vente","Source deductions":"Retenues à la source","Estimates":"Estimations",
   "Capital assets":"Biens amortissables","Audit":"Piste de vérification","Verification":"Vérification","Restricted":"Accès restreint",
   "Client":"Client","Tax year":"Année d'imposition","Signed in":"Connecté","Sign out":"Déconnexion","All clients":"Tous les clients",
+  "Theme":"Thème","Light":"Clair","Dark":"Sombre",
   "Accountant":"Comptable",
   // sign-in
   "Canadian small business":"Petite entreprise canadienne",
-  "The books, the filings, and the reason behind every number.":"Les livres, les déclarations, et le raisonnement derrière chaque chiffre.",
+  "Every figure, and the arithmetic behind it.":"Chaque chiffre, et le calcul derrière.",
   "Choose how to sign in":"Choisissez votre accès","Two roles, two different views of the same books.":"Deux rôles, deux vues des mêmes livres.",
   // tiles and charts
   "Revenue":"Produits","Operating expenses":"Charges d'exploitation","Net income":"Bénéfice net","Estimated tax":"Impôt estimé",
@@ -461,6 +652,22 @@ function setLang(l){
   document.documentElement.lang = l;
   if(session){ buildClientSelect(); paintChrome(); render(); } else renderAuth();
 }
+/* Theme: the system preference decides until someone overrides it, and then
+   the override sticks. Light is the default because ledgers are printed. */
+function setTheme(t){
+  localStorage.setItem("boreal.theme", t);
+  document.documentElement.setAttribute("data-theme", t);
+  paintTheme();
+}
+function paintTheme(){
+  const t = document.documentElement.getAttribute("data-theme");
+  $$('.langtog button[data-theme]').forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.theme === t)));
+}
+(function initTheme(){
+  const saved = localStorage.getItem("boreal.theme");
+  if(saved) document.documentElement.setAttribute("data-theme", saved);
+})();
 
 const $  = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
@@ -952,9 +1159,11 @@ const provOf = () => (client()?.prov) || "ON";
 /* ============================================================
    6. VIEW HELPERS
    ============================================================ */
-function tapeHTML(rows, title="Computation tape"){
+/* stagger/cap let the sign-in tape print slowly enough to watch; every other
+   caller keeps the quick default so views still settle in one beat. */
+function tapeHTML(rows, title="Computation tape", stagger=18, cap=400){
   const body = rows.map((r,i)=>{
-    const delay = `style="animation-delay:${Math.min(i*18,400)}ms"`;
+    const delay = `style="animation-delay:${Math.min(i*stagger,cap)}ms"`;
     if(r.k==="head") return `<div class="t-row note" ${delay}><span class="l" style="letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:var(--brass)">${esc(tr(r.l))}</span></div>`;
     if(r.k==="note") return `<div class="t-row note" ${delay}><span class="l">${esc(tr(r.l))}</span></div>`;
     r = {...r, l: tr(r.l)};
@@ -1766,15 +1975,20 @@ const TITLES = {
 function paintChrome(){
   $$(".nav").forEach(b => { const [,label] = TITLES[b.dataset.view]; b.lastChild.textContent = tr(label); });
   $$(".navgroup>span").forEach(s => s.textContent = tr(s.dataset.en || (s.dataset.en = s.textContent)));
-  $("#lblClient").textContent = tr("Client");
-  $("#lblYear").textContent   = tr("Tax year");
-  $("#lblUser").textContent   = tr("Signed in");
-  $("#lblLang").textContent   = LANG==="fr" ? "Langue" : "Language";
-  $$(".langtog button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang===LANG)));
+  /* The visible captions are gone, so the accessible names live here now:
+     the controls stay labelled for screen readers and still translate. */
+  $("#clientSel").setAttribute("aria-label", tr("Client"));
+  $("#yearSel").setAttribute("aria-label", tr("Tax year"));
+  $("#langTog").setAttribute("aria-label", LANG==="fr" ? "Langue" : "Language");
+  $("#themeTog").setAttribute("aria-label", tr("Theme"));
+  $('#themeTog button[data-theme="light"]').title = tr("Light");
+  $('#themeTog button[data-theme="dark"]').title  = tr("Dark");
+  $$(".langtog button[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang===LANG)));
+  paintTheme();
   $("#app .brand small").textContent = tr("Accounting works");
   if(session){
     $("#userRole").textContent = tr(role().label);
-    $(".userchip .linkbtn").textContent = tr("Sign out");
+    $("#signOutBtn").textContent = tr("Sign out");
   }
   $("footer").innerHTML = LANG==="fr"
     ? `Données de démonstration. Taux chargés : <b class="brass">année d'imposition 2025</b> (fédéral, ON/BC/AB/QC/NS, RPC, AE, TPS/TVH/TVP/TVQ, sociétés, DPA). Estimations pour discussion avec le client, non une déclaration produite. À valider auprès de l'ARC.`
@@ -1790,6 +2004,7 @@ function buildClientSelect(){
 function go(v){ state.view = v; render(); window.scrollTo({top:0, behavior:"instant"}); }
 
 function signIn(userId, resuming){
+  stopLiveTape();
   session = USERS.find(u=>u.id===userId);
   localStorage.setItem("boreal.session", session.id);
   state.clientId = can("seeAllClients") ? "all" : session.clientId;
@@ -1814,21 +2029,61 @@ const AUTH_FR = {
   u1:{title:"Associée · Boreal Comptabilité", blurb:"Accès complet à chaque client, déclaration et écriture."},
   u2:{title:"Propriétaire · Halberd & Vine Studio", blurb:"Ne voit que ses propres livres, sans pouvoir les modifier."}
 };
+/* ---- the sign-in tape ------------------------------------------------
+   Three real computations off the same engine the app runs on, printed a
+   line at a time and cycled. Nothing here is mocked: change a rate in
+   RATES and this tape changes with it. */
+let liveTimer = null;
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function liveScenes(){
+  const c = DB.clients[0];
+  const s = summarize(DB.tx.filter(t => t.clientId===c.id && yearOf(t)==="2025"));
+  /* keep the head of each tape plus its bottom line — a hero tape wants to
+     be readable at a glance, not complete. */
+  const keep = (tape, n) => tape.filter(r=>r.k!=="note" && r.k!=="grand").slice(0,n)
+                                .concat(tape.filter(r=>r.k==="grand").slice(-1));
+  return [
+    {title:"Form GST34",  rows:keep(computeGst({sales:s.revenue, collected:s.gstCollected, itcs:s.itc}).tape, 3)},
+    {title:"Paycheque",   rows:keep(computePay({gross:2846.15, periods:26, prov:"ON"}).tape, 5)},
+    {title:"T1 estimate", rows:keep(computeT1({prov:"ON", business:Math.max(0,s.netIncome)}).tape, 5)}
+  ];
+}
+function startLiveTape(){
+  stopLiveTape();
+  const el = $("#liveTape"); if(!el) return;
+  const scenes = liveScenes(), still = reduceMotion();
+  let i = 0;
+  const play = () => {
+    const sc = scenes[i++ % scenes.length];
+    el.innerHTML = tapeHTML(sc.rows, sc.title, still?0:150, still?0:4000);
+    if(!still) liveTimer = setTimeout(play, 3400 + sc.rows.length*150);
+  };
+  play();
+}
+function stopLiveTape(){ clearTimeout(liveTimer); liveTimer = null; }
+
 function renderAuth(){
   document.documentElement.lang = LANG;
-  $("#whoList").innerHTML = USERS.map(u=>{
+  $("#whoList").innerHTML = USERS.map((u,i)=>{
     const fr = LANG==="fr" ? AUTH_FR[u.id] : null;
-    return `<button class="who" onclick="signIn('${u.id}')">
+    return `<button class="who" style="--i:${i}" onclick="signIn('${u.id}')">
       <span class="avatar ${u.role==="accountant"?"acct":"clnt"}">${u.initials}</span>
       <span><b>${esc(u.name)}</b><small>${esc(fr?fr.title:u.title)}</small><small style="color:var(--faint);margin-top:4px">${esc(fr?fr.blurb:u.blurb)}</small></span>
       <span class="arrow">→</span></button>`;}).join("");
   const fr = LANG==="fr";
   $("#authEyebrow").textContent = tr("Canadian small business");
-  $("#authHead").textContent    = tr("The books, the filings, and the reason behind every number.");
-  $("#authP1").textContent = fr ? "Boreal tient le grand livre et calcule la TPS/TVH, les retenues à la source, les estimations T1 et T2 et la déduction pour amortissement selon les taux courants de l'ARC."
-    : "Boreal keeps the ledger, computes GST/HST, payroll source deductions, T1 and T2 estimates and capital cost allowance on current CRA rates.";
-  $("#authP2").textContent = fr ? "Chaque chiffre s'ouvre en ruban de calcul : le client voit l'arithmétique au lieu de la croire."
-    : "Every figure opens into a computation tape, so a client can see the arithmetic instead of trusting it.";
+  $("#authHead").innerHTML = tr("Every figure, and the arithmetic behind it.")
+    .split(" ").map((w,i)=>`<span class="w" style="--i:${i}">${esc(w)}</span>`).join(" ");
+  $("#authP1").textContent = fr ? "Tenue de livres, TPS/TVH, retenues à la source, estimations T1 et T2 et DPA, selon les taux courants de l'ARC."
+    : "Bookkeeping, GST/HST, payroll source deductions, T1 and T2 estimates and capital cost allowance, on current CRA rates.";
+  /* Real numbers off the engine, not decoration: jurisdictions it prices,
+     self-checks it passes, and the rate table it is loaded with. */
+  const checks = runChecks();
+  $("#authStats").innerHTML = [
+    [Object.keys(RATES.sales).length, fr?"juridictions de taxe":"tax jurisdictions"],
+    [`${checks.pass}/${checks.total}`, fr?"vérifications du moteur":"engine self-checks"],
+    [RATES.year, fr?"taux chargés":"rates loaded"]
+  ].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
   $("#authPick").textContent = tr("Choose how to sign in");
   $("#authSub").textContent  = tr("Two roles, two different views of the same books.");
   $("#authNote").textContent = fr ? "La démo saute les mots de passe. Les permissions sont appliquées à chaque écran et à chaque action, pas seulement au menu."
@@ -1837,6 +2092,8 @@ function renderAuth(){
     : "Demo build · 2025 tax year rates · no real client data";
   $$("#authLang button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lang===LANG)));
   $(".auth .brand small").textContent = tr("Accounting works");
+  paintTheme();
+  startLiveTape();
 }
 
 function render(){
