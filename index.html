@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boreal — Canadian accounting workspace</title>
+<title>Boreal - Canadian accounting workspace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   BOREAL — DESIGN SYSTEM
+   BOREAL - DESIGN SYSTEM
    Metaphor: reconciliation. Figures settle onto a rule, the tape
    prints line by line, columns align to a baseline. The page is a
    ruled sheet, not a tray of cards: hairlines and whitespace group
    things, so the numbers are the only thing with weight.
 
-   Token names are the contract — inline styles in the view layer
+   Token names are the contract - inline styles in the view layer
    reference --brass/--jade/--maple/--s-* directly. The two themes
    swap values only; no rule below is theme-specific.
    ============================================================ */
@@ -29,8 +29,8 @@
      are pills, and rules, which are sharp. */
   --radius:6px; --r-sm:4px; --r-pill:999px;
   --gap:20px;
-  --ease-enter:cubic-bezier(.22,1,.36,1);   /* arriving — decelerates */
-  --ease-hover:cubic-bezier(.4,0,.2,1);     /* responding — snaps */
+  --ease-enter:cubic-bezier(.22,1,.36,1);   /* arriving - decelerates */
+  --ease-hover:cubic-bezier(.4,0,.2,1);     /* responding - snaps */
 
   /* Light is the default: financial documents are light, and this is
      a tool people read for eight hours and then print. */
@@ -503,7 +503,7 @@ td select.inline:hover{border-color:var(--line);color:var(--text)}
 
 <script>
 /* ============================================================
-   1. RATE TABLES — 2025 tax year. One place to update annually.
+   1. RATE TABLES - 2025 tax year. One place to update annually.
    ============================================================ */
 const RATES = {
   year: 2025,
@@ -550,7 +550,7 @@ const RATES = {
     {cls:"50", rate:.55,  desc:"Computer hardware and system software"},
     {cls:"53", rate:.50,  desc:"Manufacturing and processing machinery"}
   ],
-  mealsDeductible: .50   // ITA 67.1 — meals and entertainment limited to 50%
+  mealsDeductible: .50   // ITA 67.1 - meals and entertainment limited to 50%
 };
 
 /* ============================================================
@@ -626,8 +626,8 @@ const FR = {
   // provinces
   "Ontario":"Ontario","British Columbia":"Colombie-Britannique","Alberta":"Alberta","Quebec":"Québec","Nova Scotia":"Nouvelle-Écosse",
   // tape titles
-  "Computation tape":"Ruban de calcul","T1 — personal":"T1 — particulier","T1 estimate":"Estimation T1","T2 estimate":"Estimation T2",
-  "T2 — active business income":"T2 — revenu d'entreprise exploitée activement","Form GST34":"Formulaire GST34",
+  "Computation tape":"Ruban de calcul","T1 - personal":"T1 - particulier","T1 estimate":"Estimation T1","T2 estimate":"Estimation T2",
+  "T2 - active business income":"T2 - revenu d'entreprise exploitée activement","Form GST34":"Formulaire GST34",
   "Election comparison":"Comparaison des méthodes","T4127 annualized method":"Méthode annualisée T4127","Paycheque":"Paie",
   "CCA claim":"Demande de DPA","Practice roll-up":"Cumul du cabinet","T2125 reconciliation":"Rapprochement T2125",
   "Client":"Client","Language":"Langue","Other":"Autres","categories":"catégories","Latest invoice":"Dernière facture","Remittance to CRA":"Versement à l'ARC","T2 corporate":"T2 société","T1 self-employed":"T1 travailleur autonome","net income":"revenu net",
@@ -672,7 +672,7 @@ function paintTheme(){
 const $  = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
 const r2 = n => Math.round((n+Number.EPSILON)*100)/100;
-/* fr-CA writes 1 234,56 $ — symbol trailing, comma decimal, thin space groups. */
+/* fr-CA writes 1 234,56 $ - symbol trailing, comma decimal, thin space groups. */
 const amount = (n,d) => Math.abs(n).toLocaleString(locale(), {minimumFractionDigits:d, maximumFractionDigits:d});
 const money  = n => (n<0?"-":"") + (LANG==="fr" ? amount(r2(n),2)+" $" : "$"+amount(r2(n),2));
 const money0 = n => (n<0?"-":"") + (LANG==="fr" ? amount(Math.round(n),0)+" $" : "$"+amount(Math.round(n),0));
@@ -692,7 +692,7 @@ const num = id => parseFloat($("#"+id).value)||0;
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ============================================================
-   3. TAX ENGINE — every function returns its own tape lines
+   3. TAX ENGINE - every function returns its own tape lines
    ============================================================ */
 function bracketTax(income, brackets){
   let tax=0, lower=0, lines=[], marginal=0;
@@ -714,8 +714,8 @@ function cppEmployee(pensionable){
   return {
     pensionable: r2(base),
     contribution: r2(base*c.rate + cpp2),   // 5.95% + CPP2 4%
-    creditPart:   r2(base*c.baseRate),      // 4.95% base — non-refundable credit
-    deductPart:   r2(base*c.enhRate + cpp2) // enhanced 1% + CPP2 — deduction from income
+    creditPart:   r2(base*c.baseRate),      // 4.95% base - non-refundable credit
+    deductPart:   r2(base*c.enhRate + cpp2) // enhanced 1% + CPP2 - deduction from income
   };
 }
 function cppSelfEmployed(netBusiness){
@@ -745,7 +745,7 @@ function ontarioHealthPremium(taxable){
   return 750;
 }
 
-/* Personal tax (T1) — employment and/or self-employment income */
+/* Personal tax (T1) - employment and/or self-employment income */
 function computeT1(a){
   const P = RATES.prov[a.prov] || RATES.prov.ON, F = RATES.fed, T = [];
   const employment = a.employment||0, business = a.business||0, other = a.other||0;
@@ -772,7 +772,7 @@ function computeT1(a){
 
   // Federal
   const fed = bracketTax(taxable, F.brackets);
-  T.push({k:"head", l:`Federal tax — ${RATES.year}`, v:null});
+  T.push({k:"head", l:`Federal tax - ${RATES.year}`, v:null});
   fed.lines.forEach(x=>T.push(x));
   T.push({k:"sub", l:"Federal tax on taxable income", v:fed.tax});
 
@@ -822,7 +822,7 @@ function computeT1(a){
   // Payroll levies actually withheld / owed
   T.push({k:"head", l:"Contributions", v:null});
   if(cppEmp) T.push({l:"CPP contributions (employee)", em:`5.95% to ${money0(RATES.cpp.ympe)} + 4% CPP2`, v:cppEmp.contribution});
-  if(cppSe)  T.push({l:"CPP contributions (self-employed)", em:"both halves — 11.9%", v:cppSe.total});
+  if(cppSe)  T.push({l:"CPP contributions (self-employed)", em:"both halves - 11.9%", v:cppSe.total});
   if(ei)     T.push({l:"EI premiums", em:`1.64% to ${money0(RATES.ei.mie)}`, v:ei.premium});
 
   const contributions = (cppEmp?cppEmp.contribution:0) + (cppSe?cppSe.total:0) + (ei?ei.premium:0);
@@ -839,13 +839,13 @@ function computeT1(a){
   }
   const instalments = incomeTax > RATES.fed.instalmentThreshold ? r2(incomeTax/4) : 0;
   if(instalments && !a._inner)
-    T.push({k:"note", l:`Net tax owing over ${money0(RATES.fed.instalmentThreshold)} — quarterly instalments of ${money(instalments)} due Mar 15, Jun 15, Sep 15, Dec 15.`});
+    T.push({k:"note", l:`Net tax owing over ${money0(RATES.fed.instalmentThreshold)} - quarterly instalments of ${money(instalments)} due Mar 15, Jun 15, Sep 15, Dec 15.`});
 
   return {tape:T, taxable, incomeTax, contributions, totalDue, marginal, instalments,
           afterTax:r2(totalIncome-totalDue), avgRate: totalIncome? totalDue/totalIncome : 0};
 }
 
-/* Payroll — CRA annualized withholding method */
+/* Payroll - CRA annualized withholding method */
 function computePay({gross, periods, prov}){
   const annual = gross*periods, T=[];
   const cpp = cppEmployee(annual), ei = eiEmployee(annual);
@@ -866,8 +866,8 @@ function computePay({gross, periods, prov}){
   T.push({k:"total", l:"Total cost per period", v:r2(gross+erCpp+erEi)});
   T.push({k:"head", l:"Remittance to CRA", v:null});
   T.push({l:"Income tax", v:taxP});
-  T.push({l:"CPP — employee + employer", v:r2(cppP*2)});
-  T.push({l:"EI — employee + employer", v:r2(eiP+erEi)});
+  T.push({l:"CPP - employee + employer", v:r2(cppP*2)});
+  T.push({l:"EI - employee + employer", v:r2(eiP+erEi)});
   T.push({k:"grand", l:"Due by the 15th of the following month", v:r2(taxP + cppP*2 + eiP + erEi)});
   return {tape:T, gross, net, cppP, eiP, taxP, erCpp, erEi,
           cost:r2(gross+erCpp+erEi), remittance:r2(taxP+cppP*2+eiP+erEi), annual};
@@ -876,11 +876,11 @@ function computePay({gross, periods, prov}){
 /* GST/HST return */
 function computeGst({sales, collected, itcs, adjustments=0}){
   const netTax = r2(collected - itcs + adjustments), T=[];
-  T.push({l:"Line 101 — Sales and other revenue", em:"excluding tax", v:sales});
-  T.push({l:"Line 103 — GST/HST collected or collectible", v:collected});
-  T.push({l:"Line 106 — Input tax credits (ITCs)", em:"tax paid on eligible business purchases", v:-itcs});
-  if(adjustments) T.push({l:"Line 104/107 — Adjustments", v:adjustments});
-  T.push({k:"grand", l:netTax>=0?"Line 115 — Payment due":"Line 114 — Refund claimed", v:Math.abs(netTax)});
+  T.push({l:"Line 101 - Sales and other revenue", em:"excluding tax", v:sales});
+  T.push({l:"Line 103 - GST/HST collected or collectible", v:collected});
+  T.push({l:"Line 106 - Input tax credits (ITCs)", em:"tax paid on eligible business purchases", v:-itcs});
+  if(adjustments) T.push({l:"Line 104/107 - Adjustments", v:adjustments});
+  T.push({k:"grand", l:netTax>=0?"Line 115 - Payment due":"Line 114 - Refund claimed", v:Math.abs(netTax)});
   T.push({k:"note", l:"Net tax = tax collected − input tax credits. PST is a cost, not recoverable; QST is recoverable as an input tax refund for QST registrants."});
   return {tape:T, netTax};
 }
@@ -907,7 +907,7 @@ function computeT2({activeIncome, prov, associatedLimitUsed=0}){
   return {tape:T, total, effective: activeIncome? total/activeIncome : 0};
 }
 
-/* CCA — declining balance with the half-year rule */
+/* CCA - declining balance with the half-year rule */
 function computeCCA(rows){
   const T=[]; let totalCCA=0;
   rows.forEach(r=>{
@@ -921,7 +921,7 @@ function computeCCA(rows){
     T.push({l:`Class ${r.cls} @ ${pct(rate,0)}`, em:`UCC ${money(r.opening)} + additions ${money(r.additions)} − half-year ${money(halfAdj)} = base ${money(base)} · closing UCC ${money(closing)}`, v:cca});
   });
   T.push({k:"grand", l:"Total capital cost allowance", v:r2(totalCCA)});
-  T.push({k:"note", l:"Half-year rule applies to net additions. CCA is discretionary — claim any amount from zero up to the maximum."});
+  T.push({k:"note", l:"Half-year rule applies to net additions. CCA is discretionary - claim any amount from zero up to the maximum."});
   return {tape:T, total:r2(totalCCA)};
 }
 
@@ -937,7 +937,7 @@ function salesTax(subtotal, prov){
 }
 
 /* ============================================================
-   4. DEMO DATA — seeded once into localStorage, editable in the UI
+   4. DEMO DATA - seeded once into localStorage, editable in the UI
    ============================================================ */
 const CATS = {
   "Sales":{type:"income", ded:1},
@@ -1022,11 +1022,11 @@ function seed(){
   }
   const invoices = [
     {id:"i1", clientId:"c1", no:"2026-0181", to:"Ferro Retail", prov:"ON", date:"2026-06-04", terms:"Net 30",
-     items:[{desc:"Packaging system — 6 SKUs", qty:1, rate:6100}], status:"paid"},
+     items:[{desc:"Packaging system - 6 SKUs", qty:1, rate:6100}], status:"paid"},
     {id:"i2", clientId:"c1", no:"2026-0182", to:"Aster Group", prov:"AB", date:"2026-07-18", terms:"Net 30",
      items:[{desc:"Campaign art direction", qty:22, rate:145}], status:"sent"},
     {id:"i3", clientId:"c2", no:"NF-2026-44", to:"Bowline Ltd.", prov:"BC", date:"2026-08-02", terms:"Net 15",
-     items:[{desc:"Fabrication — mezzanine rails", qty:1, rate:18400},{desc:"Site install", qty:3, rate:1250}], status:"draft"}
+     items:[{desc:"Fabrication - mezzanine rails", qty:1, rate:18400},{desc:"Site install", qty:3, rate:1250}], status:"draft"}
   ];
   return {clients, employees, tx, invoices, log:[
     {ts:"2026-08-14 16:02", user:"Priya Raman, CPA", role:"accountant", action:"Filed Q2 GST/HST return for Halberd & Vine Studio"},
@@ -1060,7 +1060,7 @@ let session = null;
 const role  = () => session ? PERMS[session.role] : PERMS.client;
 const can   = a => !!(session && role().can[a]);
 const mayView = v => !!session && role().views.includes(v);
-/* Actions call this before touching data. It is the single gate — hiding a
+/* Actions call this before touching data. It is the single gate - hiding a
    button is presentation, this is the rule. */
 function require(action, what){
   if(can(action)) return true;
@@ -1081,7 +1081,7 @@ const save = () => localStorage.setItem("boreal.v2", JSON.stringify(DB));
 const state = { view:"overview", clientId:"all", year:"2025", q:"", fCat:"all", fStatus:"all",
                 focusMonth:null, focusCat:null };
 
-/* Clicking any mark focuses the whole page on that slice — charts, tiles,
+/* Clicking any mark focuses the whole page on that slice - charts, tiles,
    tables and the tax tape all recompute from the same filter. */
 function pick(token){
   const [kind, val] = token.split(/:(.+)/);
@@ -1144,7 +1144,7 @@ function summarize(list){
     }
     if(t.status==="review") s.review++;
   });
-  // ITA 67.1 — half of meals is not deductible
+  // ITA 67.1 - half of meals is not deductible
   s.deductible = r2(s.expenses + s.payroll - s.meals*(1-RATES.mealsDeductible));
   s.netIncome = r2(s.revenue - s.deductible);
   s.bookProfit = r2(s.revenue - s.expenses - s.payroll);
@@ -1173,11 +1173,11 @@ function tapeHTML(rows, title="Computation tape", stagger=18, cap=400){
   }).join("");
   return `<div class="tape"><div class="t-head"><span>${esc(tr(title))}</span><span>${LANG==="fr"?`taux ${RATES.year}`:`${RATES.year} rates`}</span></div>${body}</div>`;
 }
-function kpi(label, value, foot, color, spark, d){
+function kpi(label, value, foot, color, spark, d, sparkMonths){
   return `<div class="card kpi">
     <div class="head"><span class="lbl">${esc(label)}</span>${d ? deltaChip(d.value, d.goodWhenUp) : ""}</div>
     <div class="val" style="${color?`color:${color}`:""}">${value}</div>
-    <div class="foot">${foot||""}</div>${spark && spark.length>1 ? sparkline(spark, color||"var(--muted)") : ""}</div>`;
+    <div class="foot">${foot||""}</div>${spark && spark.length>1 ? sparkline(spark, color||"var(--muted)", sparkMonths) : ""}</div>`;
 }
 function deltaChip(v, goodWhenUp=true){
   if(v===null || !isFinite(v)) return "";
@@ -1191,13 +1191,16 @@ function trend(months, pick){
   const now = sum(months.slice(-3)), was = sum(months.slice(-6,-3));
   return was ? (now-was)/Math.abs(was) : null;
 }
-function sparkline(vals, stroke){
+function sparkline(vals, stroke, months){
   const max = Math.max(...vals), min = Math.min(...vals), span = (max-min)||1, W=120, H=28;
   const x = i => (i/(vals.length-1))*W, y = v => H-3-((v-min)/span)*(H-8);
   const pts = vals.map((v,i)=>`${x(i)},${y(v)}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+  const label = i => months && months[i] ? monthLabel(months[i].m) : `#${i+1}`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="trend">
     <polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="1.6" opacity=".6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-    <circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${stroke}" vector-effect="non-scaling-stroke"/></svg>`;
+    <circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${stroke}" vector-effect="non-scaling-stroke"/>
+    ${vals.map((v,i)=>`<circle class="hit" cx="${x(i)}" cy="${y(v)}" r="6" fill="transparent"${tip(label(i), v)}/>`).join("")}
+  </svg>`;
 }
 /* Month names follow the language: Jan / janv. */
 const monthLabel = key =>
@@ -1333,11 +1336,11 @@ VIEWS.overview = () => {
   ${focusBar(sf)}
   <div class="grid g4" style="margin-bottom:14px">
     ${kpi(tr("Revenue"), fig(sf.revenue,{cents:false,color:false}), focused()? tr("focused slice") : `${s.months.length} ${tr("months · net of sales tax")}`, null,
-      s.months.map(m=>m.income), focused()?null:{value:trend(s.months,m=>m.income), goodWhenUp:true})}
+      s.months.map(m=>m.income), focused()?null:{value:trend(s.months,m=>m.income), goodWhenUp:true}, s.months)}
     ${kpi(tr("Operating expenses"), fig(sf.expenses+sf.payroll,{cents:false,color:false}), `${tr("incl. payroll")} ${money0(sf.payroll)}`, "var(--maple)",
-      s.months.map(m=>m.expenses+m.payroll), focused()?null:{value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false})}
+      s.months.map(m=>m.expenses+m.payroll), focused()?null:{value:trend(s.months,m=>m.expenses+m.payroll), goodWhenUp:false}, s.months)}
     ${kpi(tr("Net income"), fig(sf.bookProfit,{cents:false,color:false}), `${tr("margin")} ${pct(sf.revenue?sf.bookProfit/sf.revenue:0,1)}`, "var(--jade)",
-      s.months.map(m=>m.income-m.expenses-m.payroll), focused()?null:{value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true})}
+      s.months.map(m=>m.income-m.expenses-m.payroll), focused()?null:{value:trend(s.months,m=>m.income-m.expenses-m.payroll), goodWhenUp:true}, s.months)}
     ${kpi(tr("Estimated tax"), fig(estTax,{cents:false,color:false}), c ? (c.entity==="corp"?tr("T2 corporate, this year"):tr("T1 self-employed, this year")) : tr("sum of each client's own return"), "var(--brass)")}
   </div>
 
@@ -1361,7 +1364,7 @@ VIEWS.overview = () => {
       ${lineChart(s.months)}
       <div class="grid g3" style="margin-top:16px;gap:10px">
         <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Best month")}</div>
-          <div style="font-size:15px;margin-top:4px">${(()=>{const b=s.months.reduce((x,m)=>(m.income-m.expenses-m.payroll)>(x.income-x.expenses-x.payroll)?m:x,s.months[0]||{m:"—",income:0,expenses:0,payroll:0}); return `${monthLabel(b.m)||"—"} · ${fig(b.income-b.expenses-b.payroll,{cents:false})}`;})()}</div></div>
+          <div style="font-size:15px;margin-top:4px">${(()=>{const b=s.months.reduce((x,m)=>(m.income-m.expenses-m.payroll)>(x.income-x.expenses-x.payroll)?m:x,s.months[0]||{m:"-",income:0,expenses:0,payroll:0}); return `${monthLabel(b.m)||"-"} · ${fig(b.income-b.expenses-b.payroll,{cents:false})}`;})()}</div></div>
         <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Monthly average")}</div>
           <div style="font-size:15px;margin-top:4px">${fig(s.months.length?s.bookProfit/s.months.length:0,{cents:false})}</div></div>
         <div><div class="lbl" style="font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)">${tr("Months in the red")}</div>
@@ -1385,7 +1388,7 @@ VIEWS.overview = () => {
       <div class="grid g2" style="gap:10px">
         <div class="notice"><b>${s.review}</b> transaction${s.review===1?"":"s"} unmatched. ${can("edit")?"Open the ledger to categorize them.":"Your accountant is working through them."}</div>
         <div class="notice">GST/HST net tax this year: <b class="num">${money(s.gstNet)}</b>. Quarterly filers: next return due ${nextDate(8,30)}.</div>
-        <div class="notice">Next tax instalment: <b>${nextDate(8,15)}</b> — required once net tax owing passes ${money0(RATES.fed.instalmentThreshold)} two years running.</div>
+        <div class="notice">Next tax instalment: <b>${nextDate(8,15)}</b> - required once net tax owing passes ${money0(RATES.fed.instalmentThreshold)} two years running.</div>
         <div class="notice">Payroll source deductions remit by the 15th of the following month.</div>
       </div>
     </div>
@@ -1416,7 +1419,7 @@ const rowHTML = (t, actions) => `<tr>
       ? `<select class="inline" onchange="reclassify('${t.id}',this.value)" aria-label="Category for ${esc(t.vendor)}">${Object.keys(CATS).map(k=>`<option value="${esc(k)}" ${k===t.cat?"selected":""}>${esc(tr(k))}</option>`).join("")}</select>`
       : esc(tr(t.cat))}</td>
   <td class="r">${fig(t.net, {color: t.net<0 ? true : "pos"})}</td>
-  <td class="r muted">${t.tax?fig(Math.abs(t.tax),{color:false}):"—"}</td>
+  <td class="r muted">${t.tax?fig(Math.abs(t.tax),{color:false}):"-"}</td>
   <td class="r">${t.status==="matched"?`<span class="tag ok">${tr("matched")}</span>`:`<span class="tag bad">${tr("review")}</span>`}</td>
   ${actions && can("edit") ? `<td class="r">${t.status==="review"?`<button class="rowbtn" onclick="approveTx('${t.id}')">${tr("Approve")}</button> `:""}<button class="rowbtn danger" onclick="deleteTx('${t.id}')" aria-label="Delete ${esc(t.vendor)}">${tr("Delete")}</button></td>` : ""}</tr>`;
 
@@ -1501,7 +1504,7 @@ function addClient(){
   if(!name){ $("#ncName").focus(); toast("Give the client a name.", true); return; }
   const prov = $("#ncProv").value;
   DB.clients.push({id:"c"+(DB.clients.length+1+Date.now()%1000), name, prov,
-    entity:$("#ncEnt").value, bn:"— pending —", gstRegistered:true, yearEnd:$("#ncYE").value||"Dec 31"});
+    entity:$("#ncEnt").value, bn:"- pending -", gstRegistered:true, yearEnd:$("#ncYE").value||"Dec 31"});
   logAction(`Added client ${name} (${prov})`);
   toast(`${name} added to the roster.`);
   buildClientSelect(); render();
@@ -1515,9 +1518,9 @@ VIEWS.ledger = () => {
     ${kpi(tr("Transactions"), `${list.length}${list.length!==all.length?` <span class="faint" style="font-size:13px">of ${all.length}</span>`:""}`, `${s.review} flagged for review`)}
     ${kpi(tr("Sales tax collected"), money0(s.gstCollected), "goes on line 103")}
     ${kpi(tr("Input tax credits"), money0(s.itc), "recoverable tax paid")}
-    ${kpi(tr("Non-deductible add-back"), money0(s.meals*(1-RATES.mealsDeductible)), "50% of meals — ITA 67.1", "var(--maple)")}
+    ${kpi(tr("Non-deductible add-back"), money0(s.meals*(1-RATES.mealsDeductible)), "50% of meals - ITA 67.1", "var(--maple)")}
   </div>
-  ${!can("post") ? `<div class="notice" style="margin-bottom:14px">You are signed in as a client. The ledger is read-only here — ask Boreal to post or reclassify anything that looks wrong.</div>` : `
+  ${!can("post") ? `<div class="notice" style="margin-bottom:14px">You are signed in as a client. The ledger is read-only here - ask Boreal to post or reclassify anything that looks wrong.</div>` : `
   <div class="card" style="margin-bottom:14px">
     <h3>${tr("Record a transaction")}</h3>
     <div class="formrow">
@@ -1583,7 +1586,7 @@ VIEWS.gst = () => {
     <div class="card">
       <h3>GST/HST return<span class="sub">${c?esc(c.name):"all clients"} · ${state.year}</span></h3>
       ${tapeHTML(g.tape, "Form GST34")}
-      <div class="notice" style="margin-top:14px">Place of supply: ${RATES.prov[provOf()]?.name || provOf()} — ${rateLabel}. Filing frequency follows revenue: annual under $1.5M, quarterly to $6M, monthly above.</div>
+      <div class="notice" style="margin-top:14px">Place of supply: ${RATES.prov[provOf()]?.name || provOf()} - ${rateLabel}. Filing frequency follows revenue: annual under $1.5M, quarterly to $6M, monthly above.</div>
     </div>
     <div class="card">
       <h3>Quick method comparison<span class="sub">for registrants under $400,000 in taxable supplies</span></h3>
@@ -1635,7 +1638,7 @@ VIEWS.payroll = () => {
   </div>
   <div class="grid g2">
     <div class="card">
-      <h3>${tr("Paycheque detail")}<span class="sub">${runs.length?esc(runs[0].e.name):"—"}</span></h3>
+      <h3>${tr("Paycheque detail")}<span class="sub">${runs.length?esc(runs[0].e.name):"-"}</span></h3>
       ${runs.length ? tapeHTML(runs[0].r.tape, "T4127 annualized method") : `<p class="faint">No employees on file for this client.</p>`}
     </div>
     <div class="card">
@@ -1660,7 +1663,7 @@ VIEWS.tax = () => {
   const corp = c && c.entity==="corp";
   return `
   <div class="card" style="margin-bottom:14px">
-    <h3>${tr("Inputs")}<span class="sub">pre-filled from the ledger — override anything</span></h3>
+    <h3>${tr("Inputs")}<span class="sub">pre-filled from the ledger - override anything</span></h3>
     <div class="formrow">
       <label class="f"><span>Entity</span><select id="txnEntity" onchange="renderTaxCalc()"><option value="sole" ${!corp?"selected":""}>Sole proprietor (T1)</option><option value="corp" ${corp?"selected":""}>Corporation (T2)</option></select></label>
       <label class="f"><span>${tr("Province")}</span><select id="txnProv" onchange="renderTaxCalc()">${Object.keys(RATES.prov).map(p=>`<option value="${p}" ${p===provOf()?"selected":""}>${tr(RATES.prov[p].name)}</option>`).join("")}</select></label>
@@ -1681,10 +1684,10 @@ VIEWS.tax = () => {
         {l:"Operating expenses", v:-s.expenses},
         {l:"Payroll", v:-s.payroll},
         {k:"sub", l:"Book profit", v:s.bookProfit},
-        {l:"Add back: half of meals", em:`ITA 67.1 — ${money(s.meals)} × 50%`, v:r2(s.meals*(1-RATES.mealsDeductible))},
+        {l:"Add back: half of meals", em:`ITA 67.1 - ${money(s.meals)} × 50%`, v:r2(s.meals*(1-RATES.mealsDeductible))},
         {l:"Capital purchases excluded", em:`${money(s.capital)} goes to the CCA schedule instead`, v:0},
         {k:"grand", l:"Net income for tax purposes", v:s.netIncome},
-        {k:"note", l:"Capital items are not expensed. They enter a CCA class and are deducted over time — see the CCA schedule."}
+        {k:"note", l:"Capital items are not expensed. They enter a CCA class and are deducted over time - see the CCA schedule."}
       ], "T2125 reconciliation")}
       <div class="notice" style="margin-top:14px">Filing dates: T1 April 30. Self-employed returns June 15, but any balance is still due April 30. T2 six months after year-end.</div>
     </div>
@@ -1695,7 +1698,7 @@ function renderTaxCalc(){
   const out = entity==="corp"
     ? computeT2({activeIncome:num("txnBiz"), prov, associatedLimitUsed:num("txnAssoc")})
     : computeT1({prov, business:num("txnBiz"), employment:num("txnEmp"), other:num("txnOther"), rrsp:num("txnRrsp"), otherDed:num("txnDed")});
-  $("#taxCalc").innerHTML = tapeHTML(out.tape, entity==="corp"?"T2 — active business income":"T1 — personal");
+  $("#taxCalc").innerHTML = tapeHTML(out.tape, entity==="corp"?"T2 - active business income":"T1 - personal");
 }
 
 VIEWS.cca = () => {
@@ -1791,7 +1794,7 @@ function nextInvoiceNo(){
   const n = invScope().length + 181;
   return `2026-0${n}`;
 }
-let ITEMS = [{desc:"Brand system — discovery and design", qty:1, rate:8400},{desc:"Art direction", qty:12, rate:145}];
+let ITEMS = [{desc:"Brand system - discovery and design", qty:1, rate:8400},{desc:"Art direction", qty:12, rate:145}];
 function addItem(){
   if(!require("invoiceEdit","edit an invoice")) return;
   ITEMS.push({desc:"New line", qty:1, rate:0}); renderInvoiceInputs(); renderInvoice();
@@ -1804,7 +1807,7 @@ function saveInvoice(){
     to:$("#invTo").value.trim()||"Customer", prov:$("#invProv").value, date:"2026-08-15",
     terms:$("#invTerms").value, items:ITEMS.map(i=>({...i})), status:"draft"};
   DB.invoices.push(inv);
-  logAction(`Created invoice ${inv.no} for ${inv.to} — ${money(invTotals(inv).total)}`);
+  logAction(`Created invoice ${inv.no} for ${inv.to} - ${money(invTotals(inv).total)}`);
   toast(`Invoice ${inv.no} saved as a draft.`);
   render();
 }
@@ -1854,7 +1857,7 @@ function renderInvoice(){
   const rows = [
     ...draft.items.map(i=>({l:esc(i.desc), em:`${i.qty} × ${money(i.rate)}`, v:r2(i.qty*i.rate)})),
     {k:"sub", l:"Subtotal", v:t.subtotal},
-    ...t.parts.map(p=>({l:p.label, em:`on ${money(t.subtotal)} — ${draft.prov} place of supply`, v:p.amount})),
+    ...t.parts.map(p=>({l:p.label, em:`on ${money(t.subtotal)} - ${draft.prov} place of supply`, v:p.amount})),
     {k:"grand", l:"Total due", v:t.total},
     {k:"note", l:`Invoice ${draft.no} · ${draft.terms} · from ${c.name} · BN ${c.bn}. A registrant must show the business number and the tax charged for the customer to claim an input tax credit.`}
   ];
@@ -2038,7 +2041,7 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 function liveScenes(){
   const c = DB.clients[0];
   const s = summarize(DB.tx.filter(t => t.clientId===c.id && yearOf(t)==="2025"));
-  /* keep the head of each tape plus its bottom line — a hero tape wants to
+  /* keep the head of each tape plus its bottom line - a hero tape wants to
      be readable at a glance, not complete. */
   const keep = (tape, n) => tape.filter(r=>r.k!=="note" && r.k!=="grand").slice(0,n)
                                 .concat(tape.filter(r=>r.k==="grand").slice(-1));
