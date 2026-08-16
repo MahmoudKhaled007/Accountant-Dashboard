@@ -12,7 +12,7 @@ Single-file browser demo of a Canadian accounting and tax workspace. No build st
 python -m http.server 8777
 ```
 
-Then open http://localhost:8777/index.html — or just double-click the file.
+Then open http://localhost:8777/index.html - or just double-click the file.
 
 Demo data seeds into `localStorage` on first load and is editable in the UI. Clear site data to reset.
 
@@ -31,7 +31,7 @@ Sign-in offers two accounts. Permissions are enforced in the data layer, so a re
 | | Accountant (Priya Raman, CPA) | Client (Devon Vale) |
 | --- | --- | --- |
 | Clients visible | all | own business only |
-| Screens | 10 | 6 — no payroll, roster, CCA or engine checks |
+| Screens | 10 | 6 - no payroll, roster, CCA or engine checks |
 | Post, reclassify, approve, delete | yes | no |
 | Issue invoices and record payments | yes | no |
 | Export CSV | yes | yes |
@@ -49,7 +49,7 @@ Every write is stamped into the activity log with who did it.
 | Payroll | Register, paycheque detail, employer cost, CRA remittance, salary calculator |
 | Tax estimate | T1 for sole proprietors, T2 for corporations, with the ledger-to-taxable-income reconciliation |
 | CCA schedule | Schedule 8 declining balance with the half-year rule |
-| Invoices | Draft, send, mark paid — payment posts the sale and tax to the ledger; place-of-supply tax, printable |
+| Invoices | Draft, send, mark paid - payment posts the sale and tax to the ledger; place-of-supply tax, printable |
 | Activity log | Audit trail plus the live permission matrix for both roles |
 | Engine checks | 28 assertions covering the tax engine and the permission gates |
 
@@ -57,7 +57,7 @@ Every calculation renders as a computation tape showing each line and the formul
 
 ## Tax engine
 
-2025 tax year. All rates live in the `RATES` object at the top of `index.html` — update it once a year.
+2025 tax year. All rates live in the `RATES` object at the top of `index.html` - update it once a year.
 
 - Federal brackets (14.5% blended low rate), basic personal amount, Canada employment amount, Quebec 16.5% abatement
 - Provincial brackets and BPA for ON, BC, AB, QC, NS; Ontario surtax and health premium
